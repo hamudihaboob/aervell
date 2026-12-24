@@ -1,0 +1,72 @@
+/* The menu bar: clear, 24 px, white ink
+   over the wallpaper. Text has no shadow: a blurred shadow made it look soft.
+   Adaptive dark ink comes with the backdrop sampling step. */
+:root {
+  --mb-ink: var(--c-fg);
+  --mb-hover: var(--c-pressed);
+  /* Over a maximized app the bar slides in on its own backdrop, as macOS does for fullscreen apps. */
+  --mb-covered: var(--c-bar-covered);
+}
+html, body, #root { margin: 0; height: 100%; background: transparent; overflow: clip; scrollbar-width: none; }
+.topbar {
+  display: flex; align-items: center; justify-content: space-between; height: 100%; padding: 0 8px 0 9px;
+  box-sizing: border-box; font: 13px/1 var(--font-ui); font-weight: var(--weight-regular); letter-spacing: -.003em;
+  color: var(--mb-ink); user-select: none; cursor: default;
+  transition: transform var(--d-fold) var(--e-out), background-color var(--d-slide);
+}
+.topbar.covered { background: var(--mb-covered); }
+.topbar.away { transform: translateY(-100%); }
+.topbar .group { display: flex; align-items: center; height: 100%; min-width: 0; }
+.topbar .group:first-child .item { padding-inline: 10px; }
+.topbar .group:first-child .logo { width: 30px; padding: 0; justify-content: center; }
+.topbar .item {
+  display: inline-flex; align-items: center; gap: 6px; height: calc(100% - 2px); padding: 0 11px; border-radius: var(--r-row);
+  white-space: nowrap;
+}
+.topbar button { margin: 0; border: 0; background: none; color: inherit; font: inherit; }
+.topbar button.item { transition: background-color calc(var(--d-page) * var(--speed, 1)) var(--e-bar); }
+.topbar button.item:is(:hover,:focus-visible) { background-color: var(--c-hover); }
+.topbar button.item:is(.open,:active) { background-color: var(--mb-hover); }
+.topbar button.item:focus-visible { outline: 2px solid var(--mb-ink); outline-offset: -2px; }
+.topbar .logo { padding: 0 12px; }
+.topbar button.app { font-weight: var(--weight-semibold); min-width: 0; overflow: hidden; }
+.app-heading { position: relative; display: block; min-width: 0; height: var(--lh-body); overflow: hidden; }
+.app-heading > span {
+  position: absolute; inset: 0 auto auto 0; width: max-content; max-width: min(220px, 22vw);
+  overflow: hidden; text-overflow: ellipsis; line-height: var(--lh-body);
+}
+.app-heading [aria-hidden] { opacity: 0; pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-pop="Off"]) .app-heading {
+    transition: width calc(var(--d-heading) * var(--speed, 1)) var(--e-bar);
+  }
+}
+/* Open state on the right triggers: the tray chevron turns up and the Control Center switches flip,
+   both knobs crossing their tracks (idea from MacShell, MIT, (c) 2026 Rickky, github.com/0-ss/MacShell). */
+.topbar [data-panel="tray"].open svg { transform: rotate(180deg); }
+.topbar [data-panel="quick"] circle { transform-box: view-box; }
+.topbar [data-panel="quick"].open circle:first-of-type { transform: translateX(-10.6px); }
+.topbar [data-panel="quick"].open circle:last-of-type { transform: translateX(10.6px); }
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-pop="Off"]) .topbar [data-panel="tray"] svg {
+    transition: transform calc(var(--d-base) * var(--speed, 1)) var(--e-out);
+  }
+  :root:not([data-pop="Off"]) .topbar [data-panel="quick"] circle {
+    transition: transform calc(var(--d-base) * var(--speed, 1)) var(--e-pop);
+  }
+  :root:not([data-pop="Off"]) .topbar [data-panel="quick"] circle:last-of-type { transition-delay: calc(var(--d-stagger) * var(--speed, 1)); }
+}
+.topbar .ico { padding: 0; width: 34px; justify-content: center; }
+.topbar .ico.tray-app { width: 28px; }
+.topbar button.item.tray-app:is(:hover,:active) { background: transparent; }
+.topbar .clock { padding: 0 9px; margin-left: 2px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.topbar .clock b { font-weight: inherit; margin-left: 7px; }
+@media (prefers-reduced-motion: reduce) { .topbar, .topbar button.item { transition: none; } }
+
+:root[data-pop="Off"] .topbar, :root[data-pop="Off"] .topbar button.item { transition: none; }
+
+.topbar:has(.bar-wallpaper) { position: relative; isolation: isolate; }
+.bar-wallpaper {
+  position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1;
+  pointer-events: none; filter: url(#wallpaper-blur) brightness(75%);
+}

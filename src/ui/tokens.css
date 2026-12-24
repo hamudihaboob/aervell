@@ -1,0 +1,411 @@
+/* Taskbar Studio design tokens: the only place raw design values are written (foundation spec, section 2).
+   Values are today's values, copied exactly; nothing here may change how a screen looks.
+   Settings-driven variables (--surface-corner, --inset-corner, --speed, --spring-*, --glass-*, --solid-opacity,
+   --pop-wobble) come from design.ts applyDesign and are only referenced here, never defined. */
+
+:root {
+  /* Radii. */
+  --r-surface: var(--surface-corner);
+  --r-inset: var(--inset-corner);
+  --r-control: 8px;
+  --r-row: 6px;
+  --r-small: 4px;
+  --r-pill: 999px;
+  --r-dot: 2px;
+  --r-bar: 3px;
+  --r-tiny: 5px;
+  --r-highlight: 7px;
+  --r-cell: 9px;
+  --r-thumb: 10px;
+  --r-switch: 11px;
+  --r-list: 12px;
+  --r-tile: 13px;
+  --r-menu: 14px;
+  --r-button-round: 16px;
+  --r-seg: 17px;
+  --r-module: 18px;
+  --r-prefs-card: 22px;
+  --r-choice: 20px;
+  --r-inset-default: 24px;
+  --r-dock-default: 26.4px;
+  --r-island-max: 33px;
+  /* Ends of long buttons: 1.2 radii along, one across, on a superellipse of exponent 2.25, so the curve meets the
+     straight side without a jump (src/glass.ts CAP). */
+  --r-cap: min(var(--surface-corner), var(--r-island-max));
+  --r-cap-long: calc(1.2 * var(--r-cap)) / var(--r-cap);
+  /* Widget corners: the glass shader's curve (glass.ts cornerProfile), so drawn faces and glass share one outline. */
+  --desk-shape: superellipse(1.55);
+  --cap-shape: superellipse(1.17);
+  --r-surface-default: 36px;
+
+  /* Durations (each multiplied by --speed where the animation follows the Animation speed setting). */
+  --d-instant: 90ms;
+  --d-fast: 150ms;
+  --d-base: 220ms;
+  --d-pop: 340ms;
+  --d-fold: 260ms;
+  --d-reduced: 1ms;
+  --d-reduced-solid: 0.01ms;
+  --d-highlight-fade: 80ms;
+  --d-press: 100ms;
+  --d-highlight: 110ms;
+  --d-hover: 120ms;
+  --d-crossfade: 135ms;
+  --d-page: 140ms;
+  --d-tip-out: 145ms;
+  --d-heading: 155ms;
+  --d-switch: 160ms;
+  --d-stagger: 24ms;
+  --d-zoom: 165ms;
+  --d-fold-fade: 180ms;
+  --d-crossfade-move: 190ms;
+  --d-slide: 200ms;
+  --d-quit: 300ms;
+  --d-launch: 320ms;
+  --d-pulse: 1000ms;
+  /* Lock screen (MacShell LockScreen.qml): every move, leaving, and the lyrics lines with their wave. */
+  --d-lock: 650ms;
+  --d-lock-out: 420ms;
+  --d-lyric: 500ms;
+  --d-lyric-step: 20ms;
+
+  /* Physics and stagger inputs, read once before the first frame. */
+  --d-jelly-lead: 160ms;
+  --d-jelly-lag: 220ms;
+  --d-smooth: 300ms;
+  --d-tile: 460ms;
+  --d-wiggle: 200ms;
+  --d-tile-row: 55ms;
+  --d-tile-col: 18ms;
+  --d-tile-limit: 220ms;
+  --d-grid: 420ms;
+  --d-morph-left: 145ms;
+  --d-morph-right: 235ms;
+  --d-menu-grace: 105ms;
+  --d-menu-intent: 75ms;
+
+  --d-dock-in: 45ms;
+  --d-dock-out: 110ms;
+  --d-dock-follow: 400ms;
+  --d-arrival-buffer: 40ms;
+  --d-departure-buffer: 20ms;
+  --d-bounce: 1000ms;
+  --hover-glyph: 1.055;
+  /* Uniform scale keeps the disc and its glyph together. Sampled damped
+     step response (damping ratio .6), settling after one small overshoot. */
+  --e-control-swell: linear(0, 0.0488, 0.1686, 0.3248, 0.4912, 0.649, 0.7867, 0.8984, 0.9824, 1.0402, 1.0752, 1.0917, 1.0944, 1.0875, 1.0749, 1.0596, 1.0439, 1.0294, 1.017, 1.0072, 1);
+
+  /* Curves. */
+  --e-rise: cubic-bezier(.25,.6,.4,1);
+  --e-fall: cubic-bezier(.6,0,.75,.4);
+  --e-pop: cubic-bezier(.22, .9, .3, 1.03);
+  --e-fold: ease-in;
+  --e-out: cubic-bezier(.2,.8,.2,1);
+  --e-in-out: cubic-bezier(.4,0,.2,1);
+  /* Ease-in-out sine: the even sway of the widget wiggle. */
+  --e-wiggle: cubic-bezier(.37,0,.63,1);
+  --e-crossfade: cubic-bezier(.22,.85,.3,1);
+  --e-zoom: cubic-bezier(.22,.8,.25,1);
+  --e-bar: cubic-bezier(.22,.75,.3,1);
+  --e-clear: cubic-bezier(.25,.8,.25,1);
+  --e-solid: cubic-bezier(0.16, 1, 0.3, 1);
+  /* Spotlight open and close (MacShell: OutCubic in, InCubic out). */
+  --e-out-cubic: cubic-bezier(.33, 1, .68, 1);
+  --e-in-cubic: cubic-bezier(.32, 0, .67, 0);
+  --e-out-quint: cubic-bezier(.22, 1, .36, 1);
+
+  /* Icon sizes. */
+  --i-sm: 12px;
+  --i-md: 14px;
+  --i-lg: 16px;
+  --i-xl: 20px;
+  --i-back: 13px;
+  --i-bar: 18px;
+  --i-transport: 19px;
+  --i-art: 23px;
+
+  /* Control Center tile drop shadow, as MacShell's liquidglass.frag at shadowAmt .45: the tile moved down by
+     the offset, fading from the inset inside its edge to the reach outside it, at most the alpha. */
+  --s-tile-offset: 3px;
+  --s-tile-inset: 2px;
+  --s-tile-reach: 9px;
+  --s-tile-alpha: 0.135;
+
+  /* Colour values. Screens use the roles below; these name each value once. */
+  --c-white: #fff;
+  --c-white-a06: rgba(255,255,255,.06);
+  --c-white-a075: rgb(255 255 255 / .075);
+  --c-white-a10: rgba(255,255,255,.10);
+  --c-white-a12: rgba(255,255,255,.12);
+  --c-white-a14: rgba(255,255,255,.14);
+  --c-white-a15: rgb(255 255 255 / .15);
+  --c-white-a16: rgba(255,255,255,.16);
+  --c-white-a18: rgba(255, 255, 255, .18);
+  --c-white-a22: rgb(255 255 255 / .22);
+  --c-white-a30: rgba(255,255,255,.3);
+  --c-white-a35: rgb(255 255 255 / .35);
+  --c-white-a40: rgba(255, 255, 255, .4);
+  --c-white-a55: rgba(255,255,255,.55);
+  --c-white-a70: rgba(255, 255, 255, .7);
+  --c-white-a72: rgba(255, 255, 255, .72);
+  --c-white-a80: rgb(255 255 255 / .8);
+  --c-white-a83: rgb(255 255 255 / .83);
+  --c-white-a94: rgba(255, 255, 255, .94);
+  --c-white-x03: #ffffff03;
+  --c-white-x12: #ffffff12;
+  --c-white-x18: #ffffff18;
+  --c-white-x20: #ffffff20;
+  --c-white-x21: #ffffff21;
+  --c-white-x22: #ffffff22;
+  --c-white-x24: #ffffff24;
+  --c-white-x28: #ffffff28;
+  --c-white-x29: #ffffff29;
+  --c-white-x30: #ffffff30;
+  --c-white-x36: #ffffff36;
+  --c-white-x40: #ffffff40;
+  --c-white-x90: #ffffff90;
+  --c-white-xcc: #fffc;
+  --c-black: #000;
+  --c-black-a08: rgba(0,0,0,.08);
+  --c-black-a12: rgba(0,0,0,.12);
+  --c-black-a22: rgb(0 0 0 / .22);
+  --c-black-a25: rgba(0, 0, 0, .25);
+  --c-black-a30: rgba(0, 0, 0, .3);
+  --c-black-a35: rgb(0 0 0 / 0.35);
+  --c-black-a50: rgba(0,0,0,.5);
+  --c-black-a55: rgb(0 0 0 / .55);
+  --c-black-x22: #0002;
+  --c-black-x33: #0003;
+  --c-black-x44: #0004;
+  --c-black-x55: #0005;
+  --c-black-x66: #0006;
+  --c-blue: #0a84ff;
+  --c-blue-soft: #7fb2ff;
+  --c-blue-soft-a55: rgba(127,178,255,.55);
+  --c-red: #ff453a;
+  --c-red-soft: #ff6961;
+  --c-yellow: #ffd60a;
+  --c-green: #30d158;
+  --c-fg-light: #15171c;
+  --c-thumb-ink: #1c1f26;
+  --c-timeline-now: #ff7a7a;
+  --c-drop-glow: #67bfff;
+  --c-tip-fill: rgb(25 26 34 / .82);
+  --c-icon-rim-shade: #17244330;
+  --c-icon-art-shadow: #10152938;
+  --c-plate-windows-1: #75d8ff;
+  --c-plate-windows-2: #219eff;
+  --c-plate-windows-3: #0765e8;
+  --c-plate-dark-1: #596375;
+  --c-plate-dark-2: #343c50;
+  --c-plate-dark-3: #1b2130;
+  --c-plate-pearl-2: #f6f7fa;
+  --c-plate-pearl-3: #e0e3e8;
+  --c-plate-sky-1: #d4f4ff;
+  --c-plate-sky-2: #89d2fe;
+  --c-plate-sky-3: #53a4ef;
+  --c-plate-violet-1: #fffaff;
+  --c-plate-violet-2: #f6efff;
+  --c-plate-violet-3: #cebdfb;
+  --c-controls-today: #72bcff;
+  --c-controls-on-ink: #0673eb;
+  --c-controls-on: #f7fbff;
+  --c-controls-today-fill: #087cee;
+  --c-net-down: #7fd0ff;
+  --c-net-down-light: #075783;
+  --c-net-down-badge: #7fd0ff27;
+  --c-net-up: #78e1be;
+  --c-net-up-badge: #78e1be26;
+  --c-net-glyph-solid: #303f49;
+  --c-net-glyph-solid-light: #d3ebfa;
+  --c-bar-covered: rgb(30 30 32 / .94);
+  --c-menu-popover: rgba(36, 38, 44, .96);
+  --c-caption-pressed: rgba(255, 255, 255, .0419);
+  --c-caption-close: #c42b1c;
+  --c-caption-close-pressed: rgba(196, 43, 28, .9);
+  /* Settings window: MacShell's settings palette, dark mode (MIT, (c) 2026 Rickky, github.com/0-ss/MacShell, MacShell/MacDock.qml pal,
+     SGlyph, SThemeTile; GlassSwitch.qml, GlassSegmented.qml). */
+  --c-white-a08: rgb(255 255 255 / .08);
+  --c-white-a09: rgb(255 255 255 / .09);
+  --c-white-a13: rgb(255 255 255 / .13);
+  --c-white-a20: rgb(255 255 255 / .20);
+  --c-white-a24: rgb(255 255 255 / .24);
+  --c-white-a28: rgb(255 255 255 / .28);
+  --c-white-a32: rgb(255 255 255 / .32);
+  --c-white-a50: rgb(255 255 255 / .50);
+  --c-white-a56: rgb(255 255 255 / .56);
+  --c-black-a14: rgb(0 0 0 / .14);
+  --c-prefs-page: #1e1e1e;
+  --c-prefs-focus: rgb(10 132 255 / .5);
+  --c-prefs-sidebar: #292929;
+  --c-prefs-sidebar-tint: rgb(43 43 46 / .65);
+  --c-prefs-history: linear-gradient(#424245, #353538);
+  --c-prefs-card: #2b2b2d;
+  --c-prefs-text: #f5f5f7;
+  --c-prefs-knob: #dcddda;
+  --c-prefs-pill: #3c3c40;
+  --c-prefs-pill-edge: rgb(138 154 181 / .6);
+  --c-prefs-violet: #aa86fa;
+  --c-prefs-violet-2: #6752ce;
+  --c-prefs-sky: #61cfff;
+  --c-prefs-sky-2: #0876ca;
+  --c-prefs-silver: #c6cbd2;
+  --c-prefs-silver-2: #80858e;
+  --c-prefs-hub: #41454d;
+  --c-prefs-gray: #8e8e93;
+  --c-prefs-gray-2: #636366;
+  --c-prefs-graphite: #3a3a3c;
+  --c-prefs-ink: #2c2c2e;
+  --c-prefs-ink-2: #1c1c1e;
+  --c-prefs-orange: #ff9f0a;
+  --c-prefs-orange-2: #ff7a00;
+  --c-prefs-blue: #3d9bff;
+  --c-prefs-blue-2: #0a6cff;
+  --c-prefs-tile-ground: #141416;
+  --c-prefs-tile-line: #5a5a5e;
+  --c-prefs-tile-line-2: #48484a;
+  --c-prefs-tile-sky: #4f78b8;
+  --c-prefs-tile-sky-2: #1f2b48;
+
+  /* Opaque and Solid fallbacks (motion.css). Defined on the root, where --solid-opacity lives. */
+  --c-solid-surface: #24252a;
+  --c-solid-tint-top: rgb(36 37 46 / var(--solid-opacity));
+  --c-solid-tint-bottom: rgb(19 20 29 / var(--solid-opacity));
+  --c-solid-tint-edge-top: rgb(255 255 255 / calc(.25 * var(--solid-opacity)));
+  --c-solid-tint-edge-side: rgb(255 255 255 / calc(.1 * var(--solid-opacity)));
+  --c-solid-tint-edge-bottom: rgb(255 255 255 / calc(.06 * var(--solid-opacity)));
+  /* Nested surfaces over live glass, dark enough for white ink. */
+  --c-module-live: rgb(17 24 43 / .21);
+  --c-module-hover-live: rgb(33 46 72 / .33);
+  --c-input-live: rgb(14 22 40 / .28);
+  --c-module-live-shade: rgb(7 13 30 / .06);
+
+  /* The settings window's neutral dark palette (shadcn names). */
+  --c-solid-background: oklch(0.145 0 0);
+  --c-solid-sidebar: oklch(0.18 0 0);
+  --c-solid-card: oklch(0.17 0 0);
+  --c-solid-card-top: oklch(0.2 0 0);
+  --c-solid-popover: oklch(0.175 0 0);
+  --c-solid-muted: oklch(0.235 0 0);
+  --c-solid-accent: oklch(0.269 0 0);
+  --c-solid-foreground: oklch(0.985 0 0);
+  --c-solid-muted-foreground: oklch(0.708 0 0);
+  --c-solid-primary: oklch(0.922 0 0);
+  --c-solid-primary-hover: oklch(0.86 0 0);
+  --c-solid-primary-foreground: oklch(0.205 0 0);
+  --c-solid-border: oklch(1 0 0 / 0.1);
+  --c-solid-input: oklch(1 0 0 / 0.15);
+  --c-solid-input-bg: oklch(1 0 0 / 0.045);
+  --c-solid-ring: oklch(0.556 0 0);
+  --c-solid-destructive: oklch(0.704 0.191 22.2);
+  --c-solid-scrim: oklch(0 0 0 / 0.6);
+  --c-solid-shadow: oklch(0 0 0 / 0.3);
+  --c-solid-shadow-lg: oklch(0 0 0 / 0.5);
+  --c-solid-selection: oklch(1 0 0 / 0.18);
+
+  /* Desktop widgets (MacShell ClockWidget / CalendarWidget, MIT): faces, ink and type at content scale 1. */
+  --r-desk: 32px; --r-desk-rim: 33px;
+  --c-desk-light-1: #e9eaeb;
+  --c-desk-light-2: #dfe0e2;
+  --c-desk-light-3: #d6d7da;
+  --c-desk-dark-1: #2b2c30;
+  --c-desk-dark-2: #222327;
+  --c-desk-dark-3: #16171a;
+  --c-desk-frost: rgb(40 40 44 / .62);
+  --c-desk-ink: #0c0d0f;
+  --c-desk-ink-a46: rgb(0 0 0 / .46);
+  --c-desk-ink-a12: rgb(0 0 0 / .12);
+  --c-desk-red-light: #ff3b30;
+  --t-desk-clock: 64px;
+  --t-desk-city: 11.5px;
+  --t-desk-month: 13px;
+  --t-desk-day-big: 58px;
+  --t-desk-month-big: 26px;
+  --t-desk-caption: 14px;
+  --t-desk-unit: 1px;
+  /* MacShell's extra widgets (Weather temperature, Reminders count) and their orange */
+  --t-desk-temp: 46px;
+  --t-desk-count: 22px;
+  --c-orange: #ff9f0a;
+  /* MacShell's card widgets (CardWidget, WeatherWidget, PlayerWidget, ExtraWidgets, ImageWidget; MIT): faces and
+     inks, dark then light. */
+  --c-wd-card-1: #3a3a3d; --c-wd-card-2: #2a2a2d;
+  --c-wd-card-light-1: #ffffff; --c-wd-card-light-2: #efeff3;
+  --c-wd-player-1: #38393d; --c-wd-player-2: #303135; --c-wd-player-3: #242529;
+  --c-wd-fg: rgb(255 255 255 / .96); --c-wd-fg-light: rgb(0 0 0 / .86);
+  --c-wd-sub: rgb(255 255 255 / .55); --c-wd-sub-light: rgb(0 0 0 / .45);
+  --c-wd-line: rgb(255 255 255 / .16); --c-wd-line-light: rgb(0 0 0 / .12);
+  --c-wd-wx-sub: rgb(255 255 255 / .62); --c-wd-wx-sub-light: rgb(0 0 0 / .52);
+  --c-wd-wx-hour: rgb(255 255 255 / .85); --c-wd-wx-hour-light: rgb(0 0 0 / .70);
+  --c-wd-wx-track: rgb(255 255 255 / .22); --c-wd-wx-track-light: rgb(0 0 0 / .14);
+  --c-wd-wx-fill: rgb(255 255 255 / .85); --c-wd-wx-fill-light: rgb(0 0 0 / .62);
+  --c-wd-pl-fg: rgb(255 255 255 / .90);
+  --c-wd-pl-sub: rgb(255 255 255 / .52); --c-wd-pl-sub-light: rgb(0 0 0 / .50);
+  --c-wd-pl-btn: rgb(255 255 255 / .78); --c-wd-pl-btn-light: rgb(0 0 0 / .72);
+  --c-wd-pl-dim: rgb(255 255 255 / .52); --c-wd-pl-dim-light: rgb(0 0 0 / .48);
+  --c-wd-pl-play: rgb(255 255 255 / .84); --c-wd-pl-play-light: rgb(0 0 0 / .78);
+  --c-wd-pl-track: rgb(255 255 255 / .12); --c-wd-pl-track-light: rgb(0 0 0 / .10);
+  --c-wd-pl-fill: rgb(255 255 255 / .58); --c-wd-pl-fill-light: rgb(0 0 0 / .50);
+  --c-wd-pl-fill-hot: rgb(255 255 255 / .78); --c-wd-pl-fill-hot-light: rgb(0 0 0 / .66);
+  --c-wd-pl-on: rgb(255 255 255 / .14); --c-wd-pl-on-light: rgb(0 0 0 / .10);
+  --c-wd-pl-idle: rgb(255 255 255 / .07); --c-wd-pl-idle-light: rgb(0 0 0 / .05);
+  --c-wd-art-1: #3b3b40; --c-wd-art-2: #27272b; --c-wd-note-1: #e9e9ed; --c-wd-note-2: #e0e0e5;
+  --c-wd-cl-a-1: #ffffff; --c-wd-cl-a-2: #d5dce8; --c-wd-cl-b-1: #f2f5fa; --c-wd-cl-b-2: #b9c3d3; --c-wd-cl-c-1: #ffffff; --c-wd-cl-c-2: #cbd3e0;
+  --c-wd-cl-d-1: #f2f5fa; --c-wd-cl-d-2: #c4ccda; --c-wd-cl-e-1: #e6ebf3; --c-wd-cl-e-2: #a9b4c6; --c-wd-cl-f-1: #c9d0dc; --c-wd-cl-f-2: #8a94a6;
+  --c-wd-rain: #6ec1ff; --c-wd-fog: rgb(255 255 255 / .85); --c-wd-snow: #ffffff;
+  --c-wd-sun: #ffd23f; --c-wd-sun-1: #ffe066; --c-wd-sun-2: #ffb800; --c-wd-moon-1: #f4f1de; --c-wd-moon-2: #c9c6b0;
+  --c-wd-ring: rgb(255 255 255 / .16); --c-wd-spark-base: rgb(255 255 255 / .3);
+  --c-wd-image: rgb(41 41 46 / .92); --c-wd-image-light: rgb(235 235 240 / .95);
+  --c-wd-image-ink: rgb(255 255 255 / .5);
+  --c-wd-rim-1: rgb(255 255 255 / .55); --c-wd-rim-fade: rgb(0 0 0 / .25); --c-wd-rim-glow: rgb(255 255 255 / .16);
+  --r-wd-badge: 5px; --r-wd-pill: 4px;
+}
+
+/* Now Playing face tinted from the cover (PlayerWidget.tintFace): Player.tsx sets the hue and saturations. */
+.widget[data-tint] {
+  --c-wd-tint-1: hsl(var(--tint-h) var(--tint-dark) 29%); --c-wd-tint-2: hsl(var(--tint-h) var(--tint-dark) 23%);
+  --c-wd-tint-3: hsl(var(--tint-h) var(--tint-dark) 15%);
+  --c-wd-tint-light-1: hsl(var(--tint-h) var(--tint-light) 92%); --c-wd-tint-light-2: hsl(var(--tint-h) var(--tint-light) 88%);
+  --c-wd-tint-light-3: hsl(var(--tint-h) var(--tint-light) 83%);
+}
+
+/* The island's music bars in the cover's colour, light enough to read on black: Island.tsx sets hue and saturation. */
+.isl-bars[data-tone] { --c-tone: hsl(var(--tone-h) var(--tone-s) 68%); }
+
+/* Colour roles: the same names on every surface, remapped by data-surface (set by initUi on <html>, and by a
+   component that sits on another surface). */
+[data-surface="glass"] {
+  --c-fg: var(--c-white);
+  --c-fg-2: var(--c-white-a72);
+  --c-fg-3: var(--c-white-a40);
+  --c-hover: var(--c-white-a16);
+  --c-separator: var(--c-white-a12);
+  --c-track: var(--c-white-a18);
+  --c-module: var(--c-white-a10);
+  --c-module-hover: var(--c-white-a16);
+  --c-accent: var(--c-blue);
+  --c-danger: var(--c-red-soft);
+  --c-focus: var(--c-blue-soft);
+  --c-today: var(--c-red);
+}
+
+[data-surface="solid"] {
+  --c-fg: var(--c-solid-foreground);
+  --c-fg-2: var(--c-solid-muted-foreground);
+  --c-hover: var(--c-solid-accent);
+  --c-separator: var(--c-solid-border);
+  --c-track: var(--c-solid-muted);
+  --c-module: var(--c-solid-card);
+  --c-accent: var(--c-solid-primary);
+  --c-on-accent: var(--c-solid-primary-foreground);
+  --c-danger: var(--c-solid-destructive);
+  --c-focus: var(--c-solid-ring);
+}
+
+[data-surface="bar"] .topbar[data-tinted="light"] { --mb-ink: var(--c-black); --mb-hover: var(--c-black-a14); }
+[data-surface="bar"] .topbar[data-tinted] { background-color: rgb(var(--bar-tint) / .78); }
+[data-surface="bar"] {
+  --c-fg: var(--c-white);
+  --c-hover: var(--c-white-a12);
+  --c-pressed: var(--c-white-a22);
+}

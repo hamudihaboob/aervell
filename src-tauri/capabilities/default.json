@@ -1,0 +1,23 @@
+{
+  "identifier": "default",
+  "windows": [
+    "bar*",
+    "top*",
+    "desk*",
+    "lock*",
+    "island*",
+    "settings",
+    "menu",
+    "panel"
+  ],
+  "permissions": [
+    "core:default",
+    "core:window:allow-start-dragging",
+    "core:window:allow-minimize",
+    "core:window:allow-close",
+    "core:window:allow-hide",
+    "core:window:allow-toggle-maximize",
+    "core:window:allow-internal-toggle-maximize",
+    "core:window:allow-is-maximized"
+  ]
+}

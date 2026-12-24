@@ -1,6 +1,6 @@
 <p align="center"><img src="images/logo.png" width="112" alt=""></p>
 <h1 align="center">Aervell</h1>
-<p align="center">A glass dock, a menu bar and live widgets for Windows 11.<br>Free, with no ads and no account.</p>
+<p align="center">A glass dock, a menu bar and live widgets for Windows 11.<br>Free and open source, with no ads and no account.</p>
 <p align="center"><b><a href="https://github.com/hamudihaboob/aervell/releases/latest">Download for Windows 11</a></b></p>
 
 ![The Windows desktop with Aervell: menu bar and Island at the top, glass widgets on the wallpaper, the dock at the bottom](images/desktop.jpg)
@@ -59,6 +59,19 @@ Aervell has no account, no ads and no tracking. It goes online only for:
 
 Reminders, notes and settings stay on your PC.
 
+## Build it yourself
+
+You need Windows 11, [Node.js](https://nodejs.org) 22 or newer, [Rust](https://rustup.rs) and the C++ build tools of Visual Studio.
+
+```powershell
+npm install
+npm test
+npx tauri build --no-bundle
+src-tauri\target\release\glass-spike.exe
+```
+
+`glass-spike` is the app's old working name. For the installer, run `npx tauri bundle --bundles nsis --ci -c '{"bundle":{"active":true}}'` after the build. The windows are React pages in `src`, and everything that talks to Windows is Rust in `src-tauri/src`.
+
 ## Support Aervell
 
 Aervell is free. If you like it, you can [leave a tip on Ko-fi](https://ko-fi.com/hamudihabibi). Tips are voluntary and unlock nothing.
@@ -67,6 +80,10 @@ Aervell is free. If you like it, you can [leave a tip on Ko-fi](https://ko-fi.co
 
 Weather data by [Open-Meteo.com](https://open-meteo.com), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). City list by [GeoNames](https://www.geonames.org), CC BY 4.0, shortened. Exchange rates by the [European Central Bank](https://www.ecb.europa.eu).
 
-Parts of the widgets, glass, menus, lock screen and settings are based on [MacShell](https://github.com/0-ss/MacShell) by Rickky, MIT licence. All other open source work and its licences are in [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt).
+Parts of the widgets, glass, menus, lock screen and settings are based on [MacShell](https://github.com/0-ss/MacShell) by Rickky, MIT licence. All other open source work and its licences are in [licences.txt](src-tauri/licences.txt).
 
-Aervell is free to download and use. Its own source code is not published. Windows is a trademark of the Microsoft group of companies. Aervell is not made or endorsed by Microsoft. Other names and logos belong to their owners.
+## Licence
+
+Aervell is free software under the [GNU General Public License, version 3](LICENSE). You may use, change and share it. If you share a changed version, you have to share its source code under the same licence.
+
+Windows is a trademark of the Microsoft group of companies. Aervell is not made or endorsed by Microsoft. Other names and logos belong to their owners.

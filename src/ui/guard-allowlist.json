@@ -1,0 +1,14 @@
+{
+  "App.tsx": {
+    "colour": 2
+  },
+  "settings-bar.ts": {
+    "colour": 1
+  },
+  "styles.css": {
+    "colour": 2
+  },
+  "widgets/Chip.tsx": {
+    "colour": 11
+  }
+}

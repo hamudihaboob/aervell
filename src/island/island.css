@@ -1,0 +1,191 @@
+/* The Dynamic Island. The box gets its size and place from useShape.ts; every face has a fixed size and sits in its
+   top middle, so nothing in it reflows while the box moves. */
+:root { --u: 1px; --e: var(--e-out-quint); }
+html, body, #root { margin: 0; height: 100%; background: transparent; overflow: clip; }
+body { color: var(--c-fg); user-select: none; cursor: default; }
+button { all: unset; box-sizing: border-box; cursor: pointer; }
+button:focus-visible { outline: 2px solid var(--c-focus); outline-offset: -2px; }
+
+/* Black. A notch grows out of the screen's top edge, an island floats below it; useShape.ts goes between them. */
+.isl { position: absolute; }
+/* The small curves beside it, where it meets the edge. */
+.isl::before, .isl::after { content: ""; opacity: calc(1 - 4 * var(--float)); position: absolute; top: 0; right: 100%; width: 6px; height: 6px; background: radial-gradient(circle at 0 100%, transparent 5.5px, var(--c-black) 6.2px); }
+.isl::after { right: auto; left: 100%; scale: -1 1; }
+.isl-edge { position: absolute; bottom: 100%; width: 100%; }
+/* The black is drawn at twice its size and shown at half. WebView2 smooths these corner curves in 4 steps only, which
+   looks rough on a hard black edge; this way there are 16. Only a layer of its own is really drawn larger. */
+.isl-shape { --k: 2; position: absolute; left: 0; top: 0; width: 200%; height: 200%; background: var(--c-black); transform: scale(.5); transform-origin: 0 0; will-change: transform; }
+.isl-body { --k: 1; position: absolute; inset: 0; overflow: hidden; }
+.isl-shape, .isl-body {
+  --tx: calc(var(--top) * var(--wide) * var(--k)); --fx: calc(var(--foot) * var(--wide) * var(--k)); --ty: calc(var(--top) * var(--k)); --fy: calc(var(--foot) * var(--k));
+  border-radius: var(--tx) var(--tx) var(--fx) var(--fx) / var(--ty) var(--ty) var(--fy) var(--fy); corner-shape: superellipse(var(--bend));
+}
+.isl-body > .morph { position: absolute; left: 50%; top: 0; translate: -50%; transform-origin: 50% 0; }
+.isl-face { position: relative; }
+.isl-body > .morph > .isl-face { transform: translateY(calc(var(--drop) / var(--zoom))) scale(var(--even)); }
+.isl-face > * { width: 100%; height: 100%; box-sizing: border-box; }
+.isl :is(b, small, span, p) { line-height: 1.3; }
+.isl b { font-weight: var(--weight-semibold); }
+.isl time, .isl-number { font-variant-numeric: tabular-nums; }
+.isl-orange { display: grid; color: var(--c-orange); font-weight: var(--weight-semibold); }
+
+/* Compact */
+.isl-compact { display: flex; align-items: center; justify-content: space-between; padding: 0 11px 0 9px; font-size: var(--text-callout); }
+.isl-cover { position: relative; flex: none; width: 16px; height: 16px; border-radius: var(--r-small); }
+.isl-cover .morph { position: absolute; inset: 0; }
+/* The cover, its placeholder and the player's glyphs: faces.css has these for the desktop only. */
+.isl-cover { overflow: hidden; }
+.isl-cover :is(img, svg) { display: block; width: 100%; height: 100%; object-fit: cover; }
+.isl-cover .art-1 { stop-color: var(--c-wd-art-1); } .isl-cover .art-2 { stop-color: var(--c-wd-art-2); }
+.isl-cover .note-1 { stop-color: var(--c-wd-note-1); } .isl-cover .note-2 { stop-color: var(--c-wd-note-2); }
+.isl .pl-glyph { fill: currentColor; stroke: currentColor; stroke-linejoin: round; stroke-linecap: round; }
+/* An iPhone's: six thin bars, each a dot when its part of the sound is quiet. Cut to height rather than scaled, so the
+   ends stay round, and in the screen's own pixels, so all six are equally sharp. */
+.isl-bars { display: flex; gap: 1px; height: 12px; zoom: calc(1 / var(--zoom)); }
+.isl-bars i { width: 2px; height: 100%; background: currentColor; clip-path: inset(calc((1 - var(--level, 0)) * (50% - 1px)) 0 round var(--r-pill)); transition: background-color var(--d-lyric); }
+/* The cover's colour, light enough to read on black. */
+.isl-bars[data-tone] i { background: var(--c-tone); }
+/* Without motion, a still wave. */
+.isl-bars[data-on] i { --level: .35; }
+.isl-bars[data-on] i:nth-child(2n) { --level: .6; }
+.isl-bars[data-on] i:nth-child(3) { --level: .9; }
+
+/* Notices */
+.isl-level { display: flex; align-items: center; gap: 10px; padding: 0 16px 0 14px; font-size: var(--text-callout); }
+.isl-track-bar { flex: 1; height: 5px; border-radius: var(--r-pill); background: var(--c-track); overflow: hidden; }
+.isl-track-bar i { display: block; height: 100%; border-radius: inherit; background: var(--c-white-a94); transition: width var(--d-hover) var(--e-out); }
+.isl-track-bar[data-low] i { background: var(--c-red); }
+.isl-number { width: 34px; text-align: right; }
+:is(.isl-note, .isl-done) { display: flex; align-items: center; gap: 11px; padding: 0 18px; font-size: var(--text-body); }
+.isl-note > :is(img, svg) { flex: none; width: 32px; height: 32px; object-fit: contain; }
+:is(.isl-note, .isl-done) > span:not(.isl-orange, .isl-mark) { flex: 1; min-width: 0; display: grid; }
+:is(.isl-note, .isl-done) small { font-size: var(--text-callout); color: var(--c-white-a83); }
+.isl-note :is(b, small) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+:is(.isl-note, .isl-done) b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.isl-line { display: flex; align-items: center; gap: 9px; padding: 0 16px 0 13px; font-size: var(--text-callout); }
+.isl-line svg { flex: none; }
+.isl-line b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.isl-end { flex: none; color: var(--c-white-a83); font-variant-numeric: tabular-nums; }
+.isl-line[data-tone="good"] .isl-end { color: var(--c-green); }
+.isl-line[data-tone="low"] .isl-end, .isl-line[data-tone="event"] svg { color: var(--c-red); }
+
+/* Open */
+.isl-tabs { position: absolute; left: 0; right: 0; bottom: 9px; display: flex; justify-content: center; gap: 6px; }
+.isl-tab { display: grid; place-items: center; width: 34px; height: 24px; border-radius: var(--gel-radius, var(--r-pill)); color: var(--c-white-a55); transition: background-color var(--d-hover) var(--e-out), color var(--d-hover) var(--e-out); }
+.isl-tab:hover, .isl-tab[aria-current] { color: var(--c-white); }
+.isl-tab[aria-current] { background: var(--c-track); }
+.isl-page small { font-size: var(--text-callout); color: var(--c-white-a83); }
+.isl-head { display: flex; align-items: center; gap: 12px; height: 38px; }
+.isl-head > svg { flex: none; width: 28px; height: 28px; }
+.isl-head > span { flex: 1; min-width: 0; display: grid; }
+.isl-head :is(b, small) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.isl-head b { font-size: var(--text-nav); }
+
+/* Controls */
+.isl-switches { display: flex; justify-content: space-evenly; }
+.isl-switches > div { width: 76px; display: grid; justify-items: center; gap: 4px; }
+.isl-switch { display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--gel-radius, 50%); background: var(--c-track); transition: background-color var(--d-tile) var(--e-out-cubic), color var(--d-tile) var(--e-out-cubic); }
+.isl-switch:hover { background: var(--c-white-a30); }
+.isl-switch[aria-pressed="true"] { background: var(--c-white); color: var(--c-black); }
+.isl-volume { display: flex; align-items: center; gap: 10px; height: 24px; margin-top: 8px; font-size: var(--text-callout); }
+.isl-mute { display: grid; }
+.isl .slider-root { flex: 1; position: relative; display: flex; align-items: center; height: 24px; touch-action: none; cursor: pointer; }
+.isl .slider-track { position: relative; flex: 1; height: 5px; border-radius: var(--r-pill); background: var(--c-white-a22); overflow: hidden; }
+.isl .slider-range { position: absolute; height: 100%; background: var(--c-white-a94); }
+.isl .slider-thumb { display: block; width: 1px; height: 5px; outline: none; }
+.isl .slider-root:has(:focus-visible) .slider-track { outline: 2px solid var(--c-focus); outline-offset: 2px; }
+
+/* AirPods */
+.isl-rings { display: flex; justify-content: space-evenly; align-items: center; height: 72px; margin-top: 8px; }
+.isl-ring { position: relative; width: 46px; display: grid; justify-items: center; gap: 5px; }
+.isl-ring > svg { width: 46px; height: 46px; rotate: -90deg; fill: none; stroke: var(--c-track); stroke-width: 4; }
+.isl-ring circle + circle { stroke: var(--c-green); stroke-linecap: round; transition: stroke-dasharray var(--d-base) var(--e-out); }
+.isl-ring[data-low] circle + circle { stroke: var(--c-red); }
+.isl-ring > b { position: absolute; top: 0; line-height: 46px; font-size: var(--text-callout); }
+.isl-ring > small { display: flex; align-items: center; font-variant-numeric: tabular-nums; }
+
+/* Appointments */
+.isl-events { display: grid; gap: 10px; align-content: start; }
+.isl-events > div { position: relative; display: grid; padding-left: 14px; }
+.isl-events > div::before { content: ""; position: absolute; left: 0; top: 1px; bottom: 1px; width: 4px; border-radius: var(--r-pill); background: var(--c-red); }
+.isl-events > div + div::before { background: var(--c-blue); }
+.isl-events :is(b, small) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.isl-events b { font-size: var(--text-nav); }
+.isl-page { padding: 16px 18px 12px; }
+.isl-key { display: grid; place-items: center; width: 34px; height: 34px; border-radius: var(--gel-radius, 50%); transition: background-color var(--d-tile) var(--e-out-cubic); }
+button.isl-key:hover { transition-duration: var(--d-hover); }
+button.isl-key.main { background: var(--c-white); color: var(--c-black); }
+button.isl-key.main:hover { background: var(--c-white-a83); }
+button.isl-key:not(.main):hover, button.isl-key[aria-pressed="true"] { background: var(--c-hover); }
+.isl :is(.isl-key, .isl-pill):disabled { opacity: .4; cursor: default; }
+.isl-key .morph { grid-area: 1 / 1; display: grid; place-items: center; }
+.isl-track { display: flex; gap: 12px; }
+.isl-page .isl-cover { width: 48px; height: 48px; border-radius: var(--r-cell); }
+.isl-names { flex: 1; min-width: 0; display: grid; align-content: center; }
+.isl-names > div { position: relative; height: 20px; }
+.isl-names .morph { position: absolute; inset: 0; }
+.isl-names :is(b, span:not(.morph)) { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 20px; }
+.isl-names b { font-size: var(--text-nav); }
+.isl-names .morph > span { color: var(--c-white-a83); }
+.lock-progress { display: flex; align-items: center; gap: 9px; height: 14px; margin-top: 13px; font-size: var(--text-sub); line-height: 1; font-variant-numeric: tabular-nums; color: var(--c-white-a83); }
+.lock-progress div { flex: 1; position: relative; height: 5px; border-radius: var(--r-pill); background: var(--c-white-a22); }
+.lock-progress div.live { cursor: pointer; }
+.lock-progress div::before { content: ""; position: absolute; inset: -7px 0; }
+.lock-progress i { display: block; height: 100%; border-radius: inherit; background: var(--c-white-a94); }
+.isl-keys { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 13px; height: 36px; }
+.isl-empty { display: grid; place-content: center; justify-items: center; gap: 8px; height: calc(100% - 30px); color: var(--c-white-a83); }
+.isl-words { position: relative; height: 50px; margin-top: 9px; text-align: center; }
+.isl-words .morph { position: absolute; inset: 0; }
+.isl-words :is(b, .morph > span) { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 24px; }
+.isl-words b { font-size: var(--text-title3); }
+.isl-words .morph > span, .isl-words p { color: var(--c-white-a83); }
+.isl-words p { margin: 0; line-height: 50px; }
+
+/* Timer */
+.isl-time { height: 44px; font-size: var(--t-desk-temp); line-height: 44px; font-weight: var(--weight-semibold); letter-spacing: var(--track-large); }
+.isl-time[data-on] { color: var(--c-orange); }
+.isl-minutes { display: flex; justify-content: space-between; margin-top: 14px; transition: opacity var(--d-base) var(--e-out); }
+.isl-minutes[inert] { opacity: .4; }
+.isl-minute { width: 48px; height: 28px; border-radius: var(--r-pill); display: grid; place-items: center; background: var(--c-track); font-variant-numeric: tabular-nums; transition: background-color var(--d-hover) var(--e-out); }
+.isl-minute:hover { background: var(--c-white-a30); }
+.isl-minute[aria-pressed="true"] { background: var(--c-white-a94); color: var(--c-thumb-ink); }
+.isl-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+.isl-actions > :first-child { margin-right: auto; }
+.isl-actions > .isl-key:first-child { margin-right: 0; }
+.isl-actions > .isl-key + .isl-key { margin-right: auto; }
+.isl-pill { display: grid; place-items: center; height: 30px; padding: 0 16px; border-radius: var(--r-pill); background: var(--c-track); font-weight: var(--weight-semibold); white-space: nowrap; transition: background-color var(--d-hover) var(--e-out); }
+.isl-pill:hover { background: var(--c-white-a30); }
+.isl-pill.strong { background: var(--c-orange); color: var(--c-black); }
+.isl-pill.strong:hover { background: var(--c-yellow); }
+
+/* Island: an iPhone's sizes (FLOATING in logic.ts), so what is in it is larger too. */
+[data-floats] .isl-compact { padding: 0 13px 0 9px; font-size: var(--text-title2); }
+[data-floats] .isl-compact .isl-cover { width: 25px; height: 25px; border-radius: var(--r-highlight); }
+[data-floats] .isl-compact .isl-orange svg { width: 22px; height: 22px; }
+[data-floats] .isl-bars { height: 16px; }
+[data-floats] .isl-level { padding: 0 16px 0 13px; font-size: var(--text-title3); }
+[data-floats] .isl-number { width: 40px; }
+[data-floats] .isl-line { padding: 0 16px 0 13px; font-size: var(--text-title3); }
+[data-floats] .isl-line svg { width: 20px; height: 20px; }
+[data-floats] .isl-page small { font-size: var(--text-body); }
+[data-floats] .isl-volume { font-size: var(--text-body); }
+[data-floats] :is(.isl-head, .isl-events) b { font-size: var(--text-title3); }
+[data-floats] .isl-switch { width: 44px; height: 44px; }
+[data-floats] .isl-switch .ink > svg { width: 21px; height: 21px; }
+[data-floats] .isl-level > svg { width: 20px; height: 20px; }
+[data-floats] :is(.isl-note, .isl-done) { gap: 14px; padding: 0 22px; font-size: var(--text-title3); }
+[data-floats] :is(.isl-note, .isl-done) small { font-size: var(--text-body); }
+[data-floats] .isl-note > :is(img, svg) { width: 44px; height: 44px; }
+[data-floats] .isl-done > :is(.isl-orange, .isl-mark) svg { width: 32px; height: 32px; }
+[data-floats] .isl-page { padding: 18px 20px 0; }
+[data-floats] .isl-page .isl-cover { width: 52px; height: 52px; border-radius: var(--r-list); }
+[data-floats] .isl-names b { font-size: var(--text-title3); }
+[data-floats] .isl-key { width: 40px; height: 40px; }
+[data-floats] .isl-key .ink > svg { width: 21px; height: 21px; }
+[data-floats] .lock-progress { margin-top: 10px; font-size: var(--text-callout); }
+[data-floats] .isl-keys { height: 40px; margin-top: 8px; }
+[data-floats] .isl-pill { height: 34px; padding: 0 18px; }
+[data-floats] .isl-minutes { margin-top: 9px; }
+[data-floats] .isl-minute { height: 32px; }
+[data-floats] .isl-actions { margin-top: 5px; height: 40px; }

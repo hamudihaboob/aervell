@@ -1,0 +1,76 @@
+/* One motion for everything that pops out of the dock: the Taskbar Studio logo and every panel.
+   Times scale with the Animation speed setting through --speed (1 at 100 %). */
+:root {
+  /* Eases out a hair past the end and settles back: a soft bounce (1.15 was too bouncy). */
+  --pop-ease: var(--e-pop);
+  --pop-ms: var(--d-pop);
+  --pop-fade-ms: var(--d-base);
+  /* Folding away: accelerates into the dock, no bounce. */
+  --fold-ease: var(--e-fold);
+  --fold-ms: var(--d-fold);
+  --fold-fade-ms: var(--d-fold-fade);
+  /* What a popped surface grows from. */
+  --pop-from: .4;
+}
+
+:root[data-pop="Balanced"] { --pop-from: .94; }
+
+/* Solid uses ordinary alpha compositing. Keep startup and system fallbacks opaque. */
+:root {
+  --surface-corner: var(--r-surface-default);
+  --inset-corner: var(--r-inset-default);
+  --glass-opacity: 1;
+  --solid-opacity: .84;
+  --solid-surface: var(--c-solid-surface);
+  --solid-edge: inset 0 0 0 1px var(--c-white-a12);
+}
+:root.solid-tint {
+  --solid-surface: linear-gradient(145deg, var(--c-solid-tint-top), var(--c-solid-tint-bottom));
+  --solid-edge: inset 0 1px 0 var(--c-solid-tint-edge-top),
+    inset 1px 0 var(--c-solid-tint-edge-side),
+    inset -1px -1px var(--c-solid-tint-edge-bottom);
+}
+
+/* Live glass already diffuses the scene. Keep nested surfaces dark enough for white ink. */
+:root:not(.opaque) :is(.menu, .panel) {
+  --module: var(--c-module-live);
+  --module-bg: var(--module);
+  --module-hover: var(--c-module-hover-live);
+  --input-bg: var(--c-input-live);
+  --muted-foreground: var(--c-white-a83);
+  --fg-muted: var(--muted-foreground);
+}
+:root:not(.opaque) :is(.menu .card, .panel .module) {
+  box-shadow: inset 0 1px 1px var(--c-white-a075), inset 0 -1px 2px var(--c-module-live-shade);
+}
+
+/* Keep the opaque fallback until the first live frame. */
+:root.opaque canvas { visibility: hidden; }
+:root.opaque :is(.panel, .menu) {
+  background: var(--solid-surface);
+  box-shadow: var(--solid-edge);
+  text-shadow: none;
+  --frost: none;
+}
+
+/* Modules inset 12 px into a popup follow its corner (design-tokens.ts insetCorner). */
+:root :is(.panel .module, .menu .card) { border-radius: min(50%, var(--inset-corner)); }
+
+/* The Dock (corner 40 % of its height since Dock step 1), popups and their modules use Tahoe's continuous
+   corners. */
+@supports (corner-shape: superellipse(1.55)) {
+  :root.opaque body .pill::before {
+    corner-shape: superellipse(1.55);
+    border-radius: min(50%, var(--surface-radius, var(--radius)));
+  }
+  :root :is(.panel, .menu, .network-tip) {
+    --bend: min(50%, var(--surface-corner));
+    corner-shape: superellipse(1.55);
+    border-radius: var(--bend);
+  }
+  :root .menu-foot {
+    corner-shape: superellipse(1.55);
+    border-radius: 0 0 var(--bend) var(--bend);
+  }
+  :root :is(.panel .module, .menu .card) { corner-shape: superellipse(1.55); }
+}

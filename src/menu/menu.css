@@ -1,0 +1,99 @@
+/* Spotlight (Win key), on MacShell's design (github.com/0-ss/MacShell, MIT): the dock's liquid glass (the canvas, drawn
+   by src/glass.ts from the desktop behind the window; each .island is one glass shape). At rest the 48 px bar and the
+   four round mode buttons are separate glass; with results the card around them is the glass and the bar sits on top
+   of it, full width. settings.css supplies the buttons; here their tokens become the glass ink. The window is
+   transparent with MARGIN of shadow room. */
+html, body, #root { margin: 0; height: 100%; background: transparent; overflow: hidden; }
+body.menu-window { background: transparent; }
+.menu-glass { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none;
+  opacity: 0; transition: opacity calc(var(--d-switch) * var(--speed, 1)) var(--e-in-cubic); }
+.menu-glass.shown { opacity: var(--glass-opacity); transition: opacity calc(var(--d-base) * var(--speed, 1)) var(--e-out-cubic); }
+.menu-glass.snap { transition: none; }
+.menu {
+  --foreground: var(--c-fg); --muted-foreground: var(--c-fg-2); --border: var(--c-separator);
+  --accent: var(--c-hover); --input: var(--c-white-a14);
+  --input-bg: var(--c-white-a10); --background: transparent; --sidebar: transparent; --shadow: none;
+  --ring: var(--c-focus); --popover: var(--c-menu-popover); --destructive: var(--c-danger);
+  position: absolute; width: 656px; box-sizing: border-box; interpolate-size: allow-keywords;
+  color: var(--foreground); text-shadow: 0 1px 2px var(--c-black-a50);
+  /* MacShell's calm open and close: fade in from 97 % (220 ms, OutCubic), out to 98 % (160 ms, InCubic), no bounce. */
+  transform-origin: var(--ox, 50%) var(--oy, 32px);
+  opacity: 0; transform: scale(.98);
+  transition: opacity calc(var(--d-switch) * var(--speed, 1)) var(--e-in-cubic), transform calc(var(--d-switch) * var(--speed, 1)) var(--e-in-cubic);
+}
+.menu.snap { opacity: 0; transform: scale(.97); transition: none; }
+.menu.shown { opacity: 1; transform: none;
+  transition: opacity calc(var(--d-base) * var(--speed, 1)) var(--e-out-cubic), transform calc(var(--d-base) * var(--speed, 1)) var(--e-out-cubic); }
+:root[data-pop="Off"] .menu { transform: none; }
+@media (prefers-reduced-motion: reduce) { .menu, .menu *, .menu-glass, .menu-glass.shown { transition-duration: var(--d-reduced) !important; } }
+
+/* The card: 8 px around the bar, the results under it. Only glass while results show. */
+.spot-card { padding: 8px; border-radius: var(--surface-corner); }
+.spot-top { position: relative; height: 48px; }
+.spot-pill { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 10px; width: calc(100% - 4 * 60px); height: 48px; margin: 0;
+  padding: 0 14px 0 18px; box-sizing: border-box; border-radius: var(--r-pill);
+  transition: width calc(var(--d-slide) * var(--speed, 1)) var(--e-out-cubic); }
+.joined .spot-pill { width: 100%; }
+.spot-pill > .icon { flex: none; color: var(--muted-foreground); }
+.spot-field { position: relative; flex: 1; min-width: 0; height: 100%; display: flex; }
+.spot-pill input { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; background: transparent; box-shadow: none; color: var(--foreground);
+  font: inherit; font-size: var(--text-title2); line-height: var(--lh-title2); text-shadow: inherit; }
+/* The placeholder: drawn over the empty field so it can morph (Menu.tsx, MacShell's MorphText). */
+.spot-ph { --spot-morph-blur: 8px; position: absolute; inset: 0; display: grid; align-items: center; pointer-events: none; color: var(--muted-foreground);
+  font-size: var(--text-title2); line-height: var(--lh-title2); white-space: nowrap; }
+.spot-ph > span { grid-area: 1 / 1; justify-self: start; transform-origin: 0 50%; }
+/* Search always has the cursor (typing goes there from the first key), so no focus ring: the caret shows it. */
+.spot-pill input:focus-visible { outline: none; }
+.spot-pill input::-webkit-search-cancel-button { display: none; }
+.spot-chip { flex: none; padding: 2px 10px; border: 0; border-radius: var(--r-pill); background: var(--c-white-a18); color: inherit;
+  font: inherit; font-size: var(--text-body); line-height: var(--lh-body); font-weight: 600; cursor: pointer; }
+.spot-clear { display: grid; place-items: center; flex: none; width: 22px; height: 22px; padding: 0; border: 0; border-radius: var(--r-pill);
+  background: var(--c-white-a14); color: var(--muted-foreground); cursor: pointer; transition: background var(--d-hover) var(--e-out); }
+.spot-clear:hover { background: var(--c-white-a22); }
+/* The round buttons beside the bar; they fade away when the bar widens over them. Opening staggers them by 24 ms. */
+.spot-modes { position: absolute; right: 0; top: 0; display: flex; gap: 12px; transition: opacity calc(var(--d-page) * var(--speed, 1)) var(--e-out-cubic); }
+.joined .spot-modes { opacity: 0; pointer-events: none; }
+.spot-mode { display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: var(--r-pill); background: transparent;
+  color: var(--foreground); cursor: pointer; }
+.spot-mode > .gel-part { display: grid; place-items: center; width: 100%; height: 100%; pointer-events: none;
+  border-radius: var(--gel-radius, var(--r-pill)); transition: background-color calc(var(--d-fast) * var(--speed, 1)) ease-out; }
+.spot-mode .icon { scale: var(--gel-glyph, none); }
+.spot-mode:is(:hover, :focus-visible) > .gel-part { background-color: var(--c-white-x24); }
+.menu.shown .spot-mode { animation: spot-in calc(var(--d-slide) * var(--speed, 1)) var(--e-out-cubic) calc(var(--i) * var(--d-stagger) * var(--speed, 1)) backwards; }
+@keyframes spot-in { from { opacity: 0; transform: translateY(4px) scale(.88); } }
+:root[data-pop="Off"] .spot-mode { animation: none !important; }
+
+/* The results grow downward; the bar above never moves. */
+.spot-res { height: auto; margin-top: 4px; overflow: hidden; transition: height calc(var(--d-base) * var(--speed, 1)) var(--e-out-cubic); }
+@starting-style { .spot-res { height: 0; } }
+.spot-list { max-height: 368px; overflow-y: auto; scrollbar-width: none; }
+.spot-list:has(.spot-grid) { max-height: 452px; }
+.spot-list section + section { margin-top: 4px; }
+.spot-sec { margin: 0; padding: 8px 12px 4px; font-size: var(--text-sub); line-height: var(--lh-sub); letter-spacing: var(--track-sub); font-weight: 600; color: var(--muted-foreground); }
+.spot-row { display: flex; align-items: center; gap: 12px; width: 100%; min-width: 0; height: 46px; padding: 0 12px; border: 0; border-radius: var(--r-button-round);
+  background: transparent; color: var(--foreground); font: inherit; font-size: var(--text-title3); line-height: var(--lh-title3); text-align: left; cursor: pointer; }
+.spot-row .tile-icon { display: grid; place-items: center; flex: none; width: 28px; height: 28px; border: 0; background: transparent; }
+.tile-icon img { display: block; }
+.spot-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.spot-detail { flex: none; max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted-foreground);
+  font-size: var(--text-callout); line-height: var(--lh-callout); letter-spacing: var(--track-callout); }
+.spot-row:hover { background: var(--accent); }
+/* The pick is the accent row; the keyboard and Enter act on it. An armed Restart / Shut down turns red. */
+.spot-row.sel { background: var(--c-accent); color: var(--c-white); }
+.spot-res.armed .spot-row.sel { background: var(--destructive); }
+.spot-row.sel .spot-detail { color: var(--c-white-a80); }
+.spot-row:focus-visible, .spot-app:focus-visible { outline: 2px solid var(--ring); outline-offset: 0; }
+.spot-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; padding: 4px; }
+.spot-app { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; padding: 10px 4px 8px; border: 0; border-radius: var(--r-tile);
+  background: transparent; color: var(--foreground); font: inherit; font-size: var(--text-sub); line-height: var(--lh-sub); cursor: pointer; }
+.spot-app .tile-icon { display: grid; place-items: center; width: 44px; height: 44px; border: 0; background: transparent; }
+.spot-app:hover { background: var(--accent); }
+.spot-app.sel { background: var(--c-white-a22); }
+.spot-app-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.spot-empty { margin: 0; padding: 12px; color: var(--muted-foreground); font-size: var(--text-body); line-height: var(--lh-body); letter-spacing: var(--track-body); }
+
+/* An app's right-click menu (Popups.tsx). */
+.popup { position: absolute; z-index: 10; display: flex; flex-direction: column; min-width: 200px; padding: 5px; border: 1px solid var(--border); border-radius: var(--r-menu); background: var(--popover); box-shadow: 0 8px 24px var(--c-black-a35); text-shadow: none; }
+.popup-item { display: flex; align-items: center; gap: 10px; height: var(--row-menu); padding: 0 10px; border: 0; border-radius: calc(var(--radius-md) - var(--r-dot)); background: transparent; color: var(--foreground); font: inherit; font-size: var(--text-body); line-height: var(--lh-body); letter-spacing: var(--track-body); text-align: left; cursor: pointer; }
+.popup-item:hover, .popup-item:focus-visible { background: var(--accent); outline: none; }
+.popup-gap { width: 16px; flex: none; }

@@ -1,0 +1,216 @@
+/* --h, --edge, --radius, --accent come from the saved settings (App.tsx, settings-bar.ts). */
+:root { --h: 66px; --t: 56px; --body: .768; --pad: 5px; --gutter: 9px; --edge: 4px; --radius: var(--r-dock-default); --accent: var(--c-white-a55); --fg: var(--c-fg); }
+html, body, #root { margin: 0; height: 100%; background: transparent; overflow: hidden; }
+body { font-size: var(--text-callout); line-height: var(--lh-callout); letter-spacing: var(--track-callout); color: var(--fg); user-select: none; cursor: default; }
+canvas { opacity: var(--glass-opacity); position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.side { position: absolute; bottom: var(--edge); display: flex; gap: 6px; }
+.left { left: 6px; }
+.right { right: 6px; }
+.pill, .flat { position: relative; height: var(--h); box-sizing: border-box; padding: 0 14px; display: flex; align-items: center; gap: 10px; border-radius: var(--radius); text-shadow: 0 1px 2px var(--c-black-a50); }
+/* The Dock: tiles of --t abut inside --pad (settings-bar.ts dockMetrics); magnified tiles grow out of the pill. */
+.dock { position: absolute; bottom: var(--edge); left: 50%; transform: translateX(-50%); align-items: flex-end; padding: 0 var(--gutter) var(--pad); gap: 0; }
+/* Full width: one glass bar across the monitor; the groups sit on it without glass of their own. */
+.fullbar { position: absolute; left: 0; right: 0; bottom: var(--edge); padding: 0; }
+.full .side { bottom: var(--edge); }
+@media (prefers-reduced-motion: no-preference) {
+  .dock-ink { transition: color calc(var(--d-hover) * var(--speed, 1)) ease-out; }
+}
+.light { --fg: var(--c-fg-light); color: var(--fg); }
+.light .pill, .light .flat { text-shadow: none; }
+.date { gap: 5px; padding: 0 14px; }
+.date b { font-size: var(--text-title3); line-height: var(--lh-title3); letter-spacing: var(--track-title3); font-weight: 600; }
+.date span { opacity: .75; font-size: var(--text-callout); line-height: var(--lh-callout); letter-spacing: var(--track-callout); }
+.stats { gap: 26px; padding: 0 16px; }
+.widgets { gap: 4px; padding: 0 6px; }
+.widgets .date { display: flex; align-items: baseline; padding: 0; }
+.chip { --ink: var(--tone); --track: var(--c-white-a16); display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.light .chip { --ink: color-mix(in oklab, var(--tone) 55%, var(--c-black)); --track: var(--c-black-a12); }
+.chip-glyph { position: relative; flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; color: var(--ink); background: color-mix(in srgb, var(--tone) 16%, transparent); }
+.chip-glyph svg { display: block; position: relative; }
+/* Percentages: the disc becomes a ring gauge filled clockwise from the top. */
+.chip-glyph.ring { background: none; }
+.chip-glyph.ring::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(var(--ink) calc(var(--p) * 1%), var(--track) 0);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), var(--c-black) calc(100% - 2px)); mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), var(--c-black) calc(100% - 2px)); }
+.chip b { font-size: var(--text-body); line-height: var(--lh-body); letter-spacing: var(--track-body); font-weight: 600; font-variant-numeric: tabular-nums; max-width: 190px; overflow: hidden; text-overflow: ellipsis; }
+.chip b > span + span { margin-left: 8px; }
+.chip small { margin-left: 2px; font-size: var(--text-sub); line-height: var(--lh-sub); letter-spacing: var(--track-sub); font-weight: 400; opacity: .72; }
+.qts { display: flex; gap: 4px; }
+.timeline { position: relative; width: 120px; height: 10px; border-radius: var(--r-tiny); background: var(--c-white-a14); overflow: hidden; }
+.timeline span { position: absolute; top: 0; bottom: 0; background: var(--c-blue-soft); border-radius: var(--r-bar); }
+.timeline i { position: absolute; top: -2px; bottom: -2px; width: 2px; background: var(--c-timeline-now); }
+.qt { width: 24px; height: 24px; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; background: var(--c-white-a10); color: inherit; opacity: .7; cursor: pointer; }
+.light .qt { background: var(--c-black-a08); }
+.qt.on { background: var(--c-blue-soft-a55); opacity: 1; }
+.qt:focus-visible { outline: 2px solid var(--c-blue-soft); outline-offset: 1px; }
+/* A tile: --s (magnify in App.tsx) grows the hit area and the art together. */
+.ic { position: relative; flex: none; width: calc(var(--t) * var(--s, 1)); height: calc(var(--t) * var(--s, 1)); transform-origin: 50% 100%; transition: transform calc(var(--d-instant) * var(--speed, 1)) ease-out, margin calc(var(--d-instant) * var(--speed, 1)) ease-out; }
+.ic.studio { background: none; border: 0; padding: 0; cursor: pointer;
+  transition: transform calc(var(--pop-ms) * var(--speed, 1)) var(--pop-ease), margin calc(var(--pop-ms) * var(--speed, 1)) var(--e-out), opacity calc(var(--pop-fade-ms) * var(--speed, 1)) ease-out; }
+/* Closed: folded away (the tile's width) so the pill shrinks smoothly. Same for apps that quit.
+   The pop and the fold are shared with the dock panels (motion.css). */
+.ic.out { margin-left: calc(-1 * var(--t)); opacity: 0; transform: scale(var(--pop-from)); pointer-events: none;
+  transition: transform calc(var(--fold-ms) * var(--speed, 1)) var(--fold-ease), margin calc(var(--d-quit) * var(--speed, 1)) var(--e-in-out), opacity calc(var(--fold-fade-ms) * var(--speed, 1)) var(--fold-ease); }
+/* Pop-up animation Off: the logo appears and leaves without growing or folding. */
+:root[data-pop="Off"] .ic.studio { transition-property: margin, opacity; }
+/* A quit app is re-mounted already folded, so it plays the fold as an animation. */
+.ic.out:not(.studio) { animation: ic-out calc(var(--d-quit) * var(--speed, 1)) var(--e-in-out); }
+@keyframes ic-out { from { margin-left: 0; opacity: 1; transform: none; } }
+/* A newly opened app grows in from a fold. */
+.ic.in { animation: ic-in calc(var(--d-launch) * var(--speed, 1)) var(--e-out); }
+@keyframes ic-in { from { margin-left: calc(-1 * var(--t)); opacity: 0; transform: scale(.4); } 60% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .ic.studio, .ic.out { transition-duration: var(--d-reduced); } .ic.in, .ic.out { animation: none; } }
+/* Running: a 4 px dot centred in the padding under the tile; its ink follows the glass (.light). */
+.ic em { position: absolute; left: 50%; bottom: calc(var(--pad) * -.5); width: 4px; height: 4px; margin-left: -2px; border-radius: var(--r-dot); background: var(--c-white-a80); }
+.light .ic em { background: var(--c-black-a55); }
+.ic em:has(+ em) { translate: -3px 0; }
+.ic em + em { translate: 3px 0; }
+:is([data-pos="Left"],[data-pos="Right"]) .ic em:has(+ em) { translate: 0 -3px; }
+:is([data-pos="Left"],[data-pos="Right"]) .ic em + em { translate: 0 3px; }
+/* Keep the launch animation and hit target independent of transparent icon margins. */
+.ic .lift { position: absolute; inset: 0; pointer-events: none; }
+/* Keep the plate and artwork in one fixed coordinate system. Anchor the
+   scale at the edge facing the screen so the baseline never wanders. */
+.ic .body {
+  position: absolute; width: var(--bs); height: var(--bs);
+  left: 0; bottom: var(--by); transform-origin: left bottom;
+  --shift: calc(var(--bx) * var(--s, 1));
+  --magnification: calc(var(--s, 1) * .5);
+  transform: translateX(var(--shift)) scale(var(--magnification));
+  will-change: transform;
+  filter: drop-shadow(0 2px 3px var(--c-black-x44));
+}
+[data-pos="Top"] .ic .body { bottom: auto; top: var(--by); transform-origin: left top; }
+[data-pos="Left"] .ic .body, [data-pos="Right"] .ic .body {
+  bottom: auto; top: 0; left: var(--by); transform-origin: left top;
+  transform: translateY(var(--shift)) scale(var(--magnification));
+}
+[data-pos="Right"] .ic .body { left: auto; right: var(--by); transform-origin: right top; }
+.ic .art { position: absolute; inset: 0; }
+.ic .art > :is(img, svg) { display: block; width: 100%; height: 100%; }
+.ic .body:not(.bare) { border-radius: 23%; }
+@supports (corner-shape: superellipse(1.45)) {
+  .ic .body:not(.bare) { border-radius: 31%; corner-shape: superellipse(1.45); }
+}
+.ic .body:not(.bare)::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; corner-shape: inherit;
+  background: radial-gradient(ellipse 85% 58% at 25% 0%, var(--c-white-x22), transparent 90%);
+  box-shadow: inset 0 .7px .6px var(--c-white-x90), inset 0 -1px 2px var(--c-icon-rim-shade), inset 0 0 0 .5px var(--c-white-x29);
+}
+.ic .body:not(.bare, .own) .art { filter: drop-shadow(0 .6px .6px var(--c-icon-art-shadow)); }
+.ic .body.windows { background: linear-gradient(var(--c-plate-windows-1), var(--c-plate-windows-2) 49%, var(--c-plate-windows-3)); }
+.ic .body.dark { background: linear-gradient(var(--c-plate-dark-1), var(--c-plate-dark-2) 52%, var(--c-plate-dark-3)); }
+.ic .body.pearl { background: linear-gradient(var(--c-white) 6%, var(--c-plate-pearl-2) 48%, var(--c-plate-pearl-3)); }
+.ic .body.sky { background: linear-gradient(var(--c-plate-sky-1), var(--c-plate-sky-2) 48%, var(--c-plate-sky-3)); }
+.ic .body.violet { background: linear-gradient(var(--c-plate-violet-1), var(--c-plate-violet-2) 56%, var(--c-plate-violet-3)); }
+.ic .body.tinted { background: linear-gradient(hsl(var(--icon-hue) 30% 99%), hsl(var(--icon-hue) 44% 88%)); }
+/* Mirror the outer gutter after Start. Keep the full separator slot for magnification.
+   The line and its highlight together occupy two pixels. */
+.sep { flex: none; width: calc(var(--t) * var(--sep-ratio)); height: calc(var(--t) * .96); margin: calc(var(--t) * .02) 0; display: grid; place-items: center; }
+.sep::after { content: ""; place-self: center start; margin-left: calc(var(--gutter) - 1px); width: 1px; height: 100%; background: var(--c-black-a22); box-shadow: 1px 0 0 var(--c-white-a35); }
+.tray { gap: 2px; padding: 0 6px; }
+/* Keep mode: the stock taskbar shows its own tray. */
+.seg { display: flex; align-items: center; gap: 12px; height: 34px; padding: 0 10px; border-radius: var(--r-seg); }
+.tap { transition: background calc(var(--d-hover) * var(--speed, 1)) ease-out; }
+.tap:hover { background: var(--c-white-a10); }
+.tap:active { background: var(--c-white-a06); }
+.clock { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.2; }
+.clock b { font-size: var(--text-callout); line-height: var(--lh-callout); letter-spacing: var(--track-callout); font-weight: 600; }
+.clock span { font-size: var(--text-sub); line-height: var(--lh-sub); letter-spacing: var(--track-sub); opacity: .85; }
+.seg.clock { flex-direction: column; align-items: flex-end; justify-content: center; gap: 0; }
+
+/* Top: the bottom layout mirrored. */
+[data-pos="Top"] .side, [data-pos="Top"] .dock, [data-pos="Top"] .fullbar { bottom: auto; top: var(--edge); }
+[data-pos="Top"] .dock { align-items: flex-start; padding: var(--pad) var(--gutter) 0; }
+[data-pos="Top"] .ic { transform-origin: 50% 0; }
+[data-pos="Top"] .ic em { bottom: auto; top: calc(var(--pad) * -.5); }
+
+/* Left and Right: a column; the side groups sit at the top and bottom ends. */
+[data-pos="Left"] .side, [data-pos="Right"] .side { bottom: auto; flex-direction: column; }
+[data-pos="Left"] .side.left, [data-pos="Right"] .side.left { top: 6px; }
+[data-pos="Left"] .side.right, [data-pos="Right"] .side.right { bottom: 6px; }
+[data-pos="Left"] .side, [data-pos="Left"] .dock, [data-pos="Left"] .fullbar { left: var(--edge); right: auto; }
+[data-pos="Right"] .side, [data-pos="Right"] .dock, [data-pos="Right"] .fullbar { right: var(--edge); left: auto; }
+[data-pos="Left"] :is(.pill, .flat), [data-pos="Right"] :is(.pill, .flat) { height: auto; width: var(--h); padding: 14px 0; flex-direction: column; }
+[data-pos="Left"] .fullbar, [data-pos="Right"] .fullbar { top: 0; bottom: 0; padding: 0; }
+[data-pos="Left"] .dock, [data-pos="Right"] .dock { top: 50%; bottom: auto; transform: translateY(-50%); }
+[data-pos="Left"] .dock { align-items: flex-start; padding: var(--gutter) 0 var(--gutter) var(--pad); }
+[data-pos="Right"] .dock { align-items: flex-end; padding: var(--gutter) var(--pad) var(--gutter) 0; }
+[data-pos="Left"] .ic { transform-origin: 0 50%; }
+[data-pos="Right"] .ic { transform-origin: 100% 50%; }
+[data-pos="Left"] .ic em, [data-pos="Right"] .ic em { bottom: auto; top: 50%; margin: -2px 0 0; }
+[data-pos="Left"] .ic em { left: calc(var(--pad) * -.5); }
+[data-pos="Right"] .ic em { left: auto; right: calc(var(--pad) * -.5); }
+[data-pos="Left"] .sep, [data-pos="Right"] .sep { width: calc(var(--t) * .96); height: calc(var(--t) * var(--sep-ratio)); margin: 0 calc(var(--t) * .02); }
+[data-pos="Left"] .sep::after, [data-pos="Right"] .sep::after { place-self: start center; margin: calc(var(--gutter) - 1px) 0 0; width: 100%; height: 1px; box-shadow: 0 1px 0 var(--c-white-a35); }
+[data-pos="Left"] .ic.out, [data-pos="Right"] .ic.out { margin-left: 0; margin-top: calc(-1 * var(--t)); }
+[data-pos="Left"] .ic.out:not(.studio), [data-pos="Right"] .ic.out:not(.studio) { animation-name: ic-out-v; }
+[data-pos="Left"] .ic.in, [data-pos="Right"] .ic.in { animation-name: ic-in-v; }
+@keyframes ic-out-v { from { margin-top: 0; opacity: 1; transform: none; } }
+@keyframes ic-in-v { from { margin-top: calc(-1 * var(--t)); opacity: 0; transform: scale(.4); } 60% { opacity: 1; } }
+[data-pos="Left"] :is(.stats, .date, .tray, .widgets), [data-pos="Right"] :is(.stats, .date, .tray, .widgets) { gap: 8px; padding: 10px 0; }
+[data-pos="Left"] .seg, [data-pos="Right"] .seg { flex-direction: column; height: auto; width: 34px; padding: 8px 0; gap: 8px; }
+[data-pos="Left"] .seg.clock, [data-pos="Right"] .seg.clock { align-items: center; text-align: center; }
+[data-pos="Left"] .clock span, [data-pos="Right"] .clock span { display: none; }
+/* A column is too narrow for values: chips show the glyph, and a ring still reads as the level. */
+[data-pos="Left"] .chip b, [data-pos="Right"] .chip b { display: none; }
+[data-pos="Left"] .qts, [data-pos="Right"] .qts { flex-direction: column; }
+/* Now playing (src/widgets/NowPlaying.tsx) */
+.np { display: flex; align-items: center; gap: 8px; }
+.np-art { width: 26px; height: 26px; border-radius: var(--r-row); object-fit: cover; flex: none; display: grid; place-items: center; background: var(--c-white-a12); font-size: var(--text-body); }
+.np-text { display: flex; flex-direction: column; line-height: 1.15; max-width: 140px; min-width: 0; }
+.np-text b, .np-text span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.np-text b { font-size: var(--text-callout); line-height: var(--lh-callout); letter-spacing: var(--track-callout); font-weight: 600; }
+.np-text span { font-size: var(--text-sub); line-height: var(--lh-sub); letter-spacing: var(--track-sub); opacity: .75; }
+.np-btn { width: 26px; height: 26px; border: 0; border-radius: var(--r-tile); background: none; color: inherit; font-size: var(--text-callout); cursor: default; display: grid; place-items: center; }
+.np-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+[data-pos="Left"] .np, [data-pos="Right"] .np { flex-direction: column; }
+[data-pos="Left"] .np-text, [data-pos="Right"] .np-text { display: none; }
+/* Image frame (src/widgets/Personal.tsx) */
+.frame { width: 30px; height: 30px; border-radius: var(--r-control); object-fit: cover; display: block; box-shadow: 0 0 0 .5px var(--c-white-a30); }
+/* Weather (src/widgets/Weather.tsx) */
+.wx { display: flex; align-items: center; gap: 6px; }
+.wx-icon { font: 16px "Segoe UI Emoji"; line-height: 1; }
+.wx b { font-size: var(--text-body); line-height: var(--lh-body); letter-spacing: var(--track-body); font-weight: 600; }
+[data-pos="Left"] .wx, [data-pos="Right"] .wx { flex-direction: column; gap: 2px; }
+/* Focus timer (src/widgets/Pomodoro.tsx) */
+.pomo { font-size: var(--text-body); line-height: var(--lh-body); letter-spacing: var(--track-body); font-weight: 600; font-variant-numeric: tabular-nums; color: var(--accent); }
+.pomo.break { opacity: .85; }
+.pomo.paused { opacity: .6; }
+.seg.pulse { animation: pomo-pulse var(--d-pulse) ease-in-out 3; }
+@keyframes pomo-pulse { 50% { box-shadow: inset 0 0 0 2px var(--accent); } }
+@media (prefers-reduced-motion: reduce) { .seg.pulse { animation: none; box-shadow: inset 0 0 0 2px var(--accent); } }
+
+/* Visibility: Peek and Only on desktop slide the pills off their screen edge (translate composes with
+   the transforms that centre them). */
+.pill, .flat { transition: translate calc(var(--d-base) * var(--speed, 1)) var(--e-in-out); }
+.away { --away: calc(var(--h) + var(--edge) + 16px); }
+.away .pill, .away .flat { translate: 0 var(--away); }
+.away[data-pos="Top"] .pill, .away[data-pos="Top"] .flat { translate: 0 calc(-1 * var(--away)); }
+.away[data-pos="Left"] .pill, .away[data-pos="Left"] .flat { translate: calc(-1 * var(--away)) 0; }
+.away[data-pos="Right"] .pill, .away[data-pos="Right"] .flat { translate: var(--away) 0; }
+@media (prefers-reduced-motion: reduce) { .pill, .flat { transition: none; } }
+
+/* Solid follows the same merge and split as the glass, behind stationary icons. */
+:root.opaque .pill { isolation: isolate; text-shadow: none; }
+:root.opaque .pill::before {
+  content: ""; position: absolute; z-index: -1; pointer-events: none;
+  inset: var(--surface-inset, 0); border-radius: var(--surface-radius, var(--radius));
+  background: var(--solid-surface); box-shadow: var(--solid-edge);
+}
+
+.ic.drop-target .lift { filter: drop-shadow(0 0 5px var(--c-drop-glow)); }
+
+.ic.dragging { z-index: 4; cursor: grabbing; filter: drop-shadow(0 3px 4px var(--c-black-x66)); }
+.ic.insert { opacity: .48; }
+
+/* A reversible crossfade on the same tile, independent of dock magnification. */
+.start .bin-art, .start[data-bin] .primary-art { opacity: 0; transform: scale(.8); }
+.start[data-bin] .bin-art { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-pop="Off"]) .ic.start .lift {
+    transition: opacity calc(var(--d-crossfade) * var(--speed, 1)) ease-in-out,
+      transform calc(var(--d-crossfade-move) * var(--speed, 1)) var(--e-crossfade);
+  }
+}
+
+:root[data-pop="Off"] :is(.ic.in, .ic.out) { animation: none; transition: none; }

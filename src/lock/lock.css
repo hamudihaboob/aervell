@@ -1,0 +1,156 @@
+/* The lock screen after MacShell's MacLock/LockScreen.qml (MIT, (c) 2026 Rickky). --u is its layout unit: 1/1200 of the
+   screen height, less on narrow or upright screens so the lyrics still fit beside the cover. */
+html, body, #root { height: 100%; margin: 0; overflow: hidden; background: none; }
+.lock {
+  --u: min(100vh / 1200, 100vw / 1100);
+  --t: calc(var(--d-lock) * var(--speed, 1));
+  --e: var(--e-out-quint);
+  --side: 0;
+  /* Left edge and top of the player card. */
+  --card-x: calc(50vw - 186 * var(--u) - var(--side) * 296 * var(--u));
+  /* MacShell's lower spot: just above the account, with the cover and the lyrics above the card. */
+  --card-y: calc(100vh - 362 * var(--u));
+  position: fixed; inset: 0; overflow: hidden; color: var(--c-white); font-family: var(--font-desk); user-select: none; cursor: default;
+  background: var(--c-prefs-ink-2); opacity: 0; transition: opacity var(--t) var(--e-in-out);
+}
+.lock[data-live] { background: none; }
+.lock[data-live] .lock-wall { visibility: hidden; }
+.lock[data-shown] { opacity: 1; }
+.lock[data-leaving] { transition-duration: calc(var(--d-lock-out) * var(--speed, 1)); }
+.lock[data-big] { --card-y: calc(100vh - 350 * var(--u)); }
+.lock[data-big][data-lyrics] { --side: 1; }
+.lock > * { position: absolute; }
+.lock :focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
+
+.lock-wall { inset: 0; width: 100%; height: 100%; object-fit: cover; scale: 1.09; transition: scale var(--t) var(--e); }
+.lock-wall[data-fit="fit"] { object-fit: contain; }
+.lock-wall[data-fit="stretch"] { object-fit: fill; }
+.lock[data-shown] .lock-wall { scale: 1; }
+.lock[data-leaving] .lock-wall { scale: 1.06; }
+.lock-backdrop { inset: 0; opacity: 0; pointer-events: none; transition: opacity var(--t) var(--e-in-out); }
+.lock-backdrop[data-active] { opacity: 1; }
+.lock-backdrop canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity var(--t) var(--e-crossfade); }
+.lock-backdrop canvas[data-ready] { opacity: 1; }
+.lock-shade { inset: 0; background: linear-gradient(var(--c-black-a22), transparent 35% 65%, var(--c-black-a30)); }
+
+.lock-glass { background: linear-gradient(var(--c-white-a20), var(--c-white-a12)); backdrop-filter: blur(calc(18 * var(--u))) saturate(1.4) brightness(.76);
+  box-shadow: inset 0 0 0 1px var(--c-white-a18), inset 0 1px 1px var(--c-white-a35), 0 calc(10 * var(--u)) calc(30 * var(--u)) var(--c-black-a25); }
+
+/* The glass itself is drawn on one canvas under the cards (useLockGlass.ts). */
+.lock-slab { inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.lock[data-glass] .lock-glass { background: none; backdrop-filter: none; box-shadow: none; }
+.lock[data-solid] .lock-glass { background: var(--c-prefs-ink-2); backdrop-filter: none; }
+
+.lock-clock { top: calc(90 * var(--u)); left: 0; right: 0; text-align: center; font-weight: var(--weight-semibold); text-shadow: 0 1px calc(8 * var(--u)) var(--c-black-a25); }
+.lock-date { display: inline-block; font-size: calc(25 * var(--u)); line-height: calc(33 * var(--u)); white-space: nowrap; color: var(--c-white-a94); transition: color var(--t) var(--e); }
+.lock-clock[data-mode="line"] .lock-date { color: var(--c-white-a80); }
+.lock-clock time { display: block; font-size: calc(176 * var(--u)); line-height: calc(194 * var(--u)); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.lock-clock[data-text][data-mode="line"] time { display: inline; margin-left: calc(9 * var(--u)); font-size: calc(25 * var(--u)); line-height: calc(33 * var(--u)); }
+/* TallTime.tsx draws and places the digits: tall with the small cover, one small line with the big one. */
+.lock-clock:not([data-text]) time { position: absolute; inset: 0; }
+.lock-clock canvas { position: absolute; pointer-events: none; }
+
+.lock-player { left: 0; top: 0; width: calc(372 * var(--u)); height: calc(150 * var(--u)); border-radius: calc(26 * var(--u));
+  transform: translate(var(--card-x), var(--card-y)); transition: transform var(--t) var(--e), height var(--t) var(--e); }
+.lock[data-big] .lock-player { height: calc(138 * var(--u)); }
+.lock-player > * { position: absolute; }
+/* Always laid out big and scaled down into the card, so growing and shrinking only moves a finished picture. */
+.lock-cover { all: unset; box-sizing: border-box; position: absolute; left: 0; top: 0; width: calc(372 * var(--u)); height: calc(372 * var(--u)); overflow: hidden; cursor: pointer;
+  transform-origin: 0 0; transform: translate(calc(16 * var(--u)), calc(16 * var(--u))) scale(.156); border-radius: calc(70 * var(--u));
+  transition: transform var(--t) var(--e), border-radius var(--t) var(--e), box-shadow var(--t) var(--e); }
+.lock[data-big] .lock-cover { transform: translate(0, calc(-396 * var(--u))) scale(1); border-radius: calc(28 * var(--u));
+  box-shadow: 0 calc(14 * var(--u)) calc(40 * var(--u)) var(--c-black-a55); }
+
+.lock-cover :is(img, svg) { display: block; width: 100%; height: 100%; object-fit: cover; }
+.lock-cover .art-1 { stop-color: var(--c-wd-art-1); } .lock-cover .art-2 { stop-color: var(--c-wd-art-2); }
+.lock-cover .note-1 { stop-color: var(--c-wd-note-1); } .lock-cover .note-2 { stop-color: var(--c-wd-note-2); }
+
+/* Text: left of the row while the cover is small, centred under it while big. The line slides, its alignment never jumps. */
+:is(.lock-title, .lock-artist) { left: calc(87 * var(--u)); right: calc(18 * var(--u)); height: calc(20 * var(--u)); white-space: nowrap; transition: left var(--t) var(--e), top var(--t) var(--e); }
+.lock-title { top: calc(25 * var(--u)); font-size: calc(15 * var(--u)); line-height: calc(20 * var(--u)); }
+.lock-artist { top: calc(46 * var(--u)); font-size: calc(13 * var(--u)); line-height: calc(20 * var(--u)); color: var(--c-white-a72); }
+.lock[data-big] :is(.lock-title, .lock-artist) { left: calc(18 * var(--u)); }
+.lock[data-big] .lock-title { top: calc(13 * var(--u)); }
+.lock[data-big] .lock-artist { top: calc(33 * var(--u)); }
+:is(.lock-title, .lock-artist) .morph { position: absolute; inset: 0; }
+:is(.lock-title, .lock-artist) .morph > * { position: relative; left: 0; translate: 0; display: block; width: max-content; max-width: 100%; overflow: hidden; text-overflow: ellipsis;
+  transition: left var(--t) var(--e), translate var(--t) var(--e); }
+.lock[data-big] :is(.lock-title, .lock-artist) .morph > * { left: 50%; translate: -50%; }
+.lock-title b { font-weight: var(--weight-semibold); }
+
+.lock-progress { left: calc(18 * var(--u)); right: calc(18 * var(--u)); top: calc(84 * var(--u)); height: calc(16 * var(--u)); display: flex; align-items: center; gap: calc(10 * var(--u));
+  font-size: calc(11 * var(--u)); line-height: 1; font-variant-numeric: tabular-nums; color: var(--c-white-a72); transition: top var(--t) var(--e); }
+.lock[data-big] .lock-progress { top: calc(60 * var(--u)); }
+.lock-progress div { flex: 1; position: relative; height: calc(5 * var(--u)); border-radius: var(--r-pill); background: var(--c-white-a22); transition: height var(--d-base) var(--e); }
+.lock-progress div.live { cursor: pointer; }
+.lock-progress div.live:hover { height: calc(8 * var(--u)); }
+.lock-progress div::before { content: ""; position: absolute; inset: calc(-8 * var(--u)) 0; }
+.lock-progress i { display: block; height: 100%; border-radius: inherit; background: var(--c-white-a83); }
+
+.lock-keys { left: 0; right: 0; bottom: calc(8 * var(--u)); height: calc(38 * var(--u)); display: flex; align-items: center; justify-content: center; gap: calc(14 * var(--u)); }
+.lock-key { all: unset; display: grid; place-items: center; width: calc(46 * var(--u)); height: calc(38 * var(--u)); cursor: pointer; }
+/* Jelly motion as on every other button: the icon is printed on its glass (.ink), and the glass fades only after it sprang back. */
+.lock-key.gel { border-radius: var(--gel-radius, var(--r-pill)); transition: background-color var(--d-tile) var(--e-out-cubic); }
+.lock-key:hover { background: var(--c-white-a12); transition-duration: var(--d-hover); }
+.lock-key .morph { grid-area: 1 / 1; display: grid; place-items: center; }
+.lock-key .pl-glyph { fill: currentColor; stroke: currentColor; stroke-linejoin: round; stroke-linecap: round; width: calc(var(--w) * var(--u)); height: calc(var(--h) * var(--u)); }
+button.lock-words.gel { position: absolute; right: calc(16 * var(--u)); width: calc(32 * var(--u)); height: calc(32 * var(--u)); }
+.lock-words svg { width: calc(20 * var(--u)); height: calc(20 * var(--u)); }
+.lock-key.lock-words[aria-pressed="true"] { color: var(--c-thumb-ink); background: var(--c-white-a94); }
+
+/* Lyrics: above the card while the cover is small, beside the cover while it is big. */
+.lock-lyrics { left: calc(50vw - 310 * var(--u)); top: calc(100vh - 826 * var(--u)); width: calc(620 * var(--u)); height: calc(440 * var(--u)); overflow: hidden; opacity: 0; scale: .94; transform-origin: 50% 0;
+  -webkit-mask-image: linear-gradient(transparent, var(--c-black) 24% 70%, transparent); mask-image: linear-gradient(transparent, var(--c-black) 24% 70%, transparent);
+  transition: opacity var(--t) var(--e), scale var(--t) var(--e), visibility var(--t); visibility: hidden; }
+.lock[data-big] .lock-lyrics { left: calc(50vw - 78 * var(--u)); top: calc(100vh - 746 * var(--u)); width: calc(560 * var(--u)); height: calc(534 * var(--u)); transform-origin: 0 50%; }
+.lock[data-lyrics] .lock-lyrics { opacity: 1; scale: 1; visibility: visible; }
+.lock-lyrics p { position: absolute; inset: 42% 0 auto; margin: 0; text-align: center; font-size: calc(20 * var(--u)); line-height: 1.3; color: var(--c-white-a72); }
+.lock-line { all: unset; display: block; box-sizing: border-box; width: 100%; padding: calc(10 * var(--u)) calc(6 * var(--u)); font-size: calc(31 * var(--u)); line-height: 1.12; font-weight: var(--weight-semibold); overflow-wrap: anywhere; opacity: .9; text-shadow: 0 0 calc(12 * var(--u)) var(--c-black-a30);
+  transform-origin: 0 50%; transition: translate calc((var(--d-lyric) + var(--lag) * var(--d-lyric-step)) * var(--speed, 1)) var(--e), opacity var(--d-lyric) var(--e-out), transform var(--d-lyric) var(--e), filter var(--d-lyric) var(--e-out); }
+[data-synced] .lock-line { opacity: .38; filter: blur(calc(var(--far) * .44 * var(--u))); }
+[data-synced] .lock-line.near { opacity: .64; }
+[data-synced] .lock-line.now { opacity: 1; filter: none;
+  text-shadow: 0 1px var(--c-black-a35), 0 calc(4 * var(--u)) calc(8 * var(--u)) var(--c-black-a35), 0 calc(10 * var(--u)) calc(24 * var(--u)) var(--c-black-a30); }
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-pop="Off"]) [data-synced] .lock-line {
+    transform: perspective(calc(880 * var(--u))) translateZ(calc(-34 * var(--far) * var(--u))) rotateX(calc(-5deg * var(--tilt)));
+  }
+}
+[data-fresh] .lock-line { transition: none; }
+button.lock-line { cursor: pointer; }
+[data-synced] button.lock-line:not(.now):hover { opacity: .85; filter: none; }
+
+.lock-notes { right: calc(18 * var(--u)); top: calc(48 * var(--u)); width: calc(340 * var(--u)); display: grid; gap: calc(8 * var(--u)); font-size: calc(14 * var(--u)); line-height: 1.3; }
+.lock-note { position: relative; min-height: calc(62 * var(--u)); border-radius: calc(26 * var(--u)); display: grid; }
+.lock-note-open { all: unset; position: relative; isolation: isolate; box-sizing: border-box; min-width: 0; padding: calc(11 * var(--u)) calc(14 * var(--u)); border-radius: inherit; display: flex; align-items: center; gap: calc(12 * var(--u)); cursor: pointer; }
+/* The glass is a layer of its own: it swells and stretches, and the text travels with it at its own size. */
+.lock-note-open > .gel-part { position: absolute; z-index: -1; inset: 0; border-radius: inherit; overflow: hidden; }
+.lock-note-open > .gel-part::before { content: ""; position: absolute; inset: 0; transition: background-color var(--d-hover) var(--e-out); }
+.lock-note-open:hover > .gel-part::before { background: var(--c-white-a12); }
+.lock-note-open:active > .gel-part::before { background: var(--c-white-a18); }
+.lock-note-open > :not(.gel-part) { translate: var(--gel-travel, none); scale: none; }
+.lock-note-open > :is(img, svg) { width: calc(38 * var(--u)); height: calc(38 * var(--u)); flex: none; box-sizing: border-box; object-fit: contain; }
+.lock-note-open > svg { padding: calc(8 * var(--u)); }
+.lock-note span { flex: 1; min-width: 0; }
+.lock-note :is(b, small) { display: block; font-size: inherit; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lock-note b { font-weight: var(--weight-semibold); padding-right: calc(38 * var(--u)); }
+.lock-note small { color: var(--c-white-a80); white-space: pre-line; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.lock-note time { position: absolute; right: calc(16 * var(--u)); top: calc(12 * var(--u)); font-size: calc(12 * var(--u)); color: var(--c-white-a72); pointer-events: none; }
+/* No jelly of its own: gel.ts would count it as a neighbour inside the card, and the card could not move. */
+.lock-note-x { all: unset; position: absolute; right: calc(9 * var(--u)); top: calc(7 * var(--u)); width: calc(26 * var(--u)); height: calc(26 * var(--u)); border-radius: var(--r-pill); display: grid; place-items: center; background: var(--c-white-a24); cursor: pointer; opacity: 0; transition: opacity var(--d-hover) var(--e-out); }
+.lock-note:is(:hover, :focus-within) .lock-note-x { opacity: 1; }
+.lock-note:is(:hover, :focus-within) time { opacity: 0; }
+.lock-more { all: unset; justify-self: center; padding: calc(4 * var(--u)) calc(14 * var(--u)); border-radius: var(--r-pill); font-size: calc(12 * var(--u)); color: var(--c-white-a80); cursor: pointer; }
+.lock-more:hover { background: var(--c-white-a12); }
+
+/* An upright screen has no room beside the clock, but plenty below it. */
+@media (max-aspect-ratio: 1/1) { .lock .lock-notes { right: auto; left: calc(50vw - 170 * var(--u)); top: calc(730 * var(--u)); } }
+
+.lock-account { bottom: calc(70 * var(--u)); left: 0; right: 0; display: grid; justify-items: center; gap: calc(6 * var(--u)); font-size: calc(15 * var(--u)); line-height: 1.3; text-shadow: 0 1px calc(6 * var(--u)) var(--c-black-a35); }
+.lock-account i { width: calc(64 * var(--u)); height: calc(64 * var(--u)); border-radius: var(--r-pill); overflow: hidden; display: grid; place-items: center; background: var(--c-white-a24); font-style: normal; font-size: calc(28 * var(--u)); font-weight: var(--weight-semibold); }
+.lock-account img { width: 100%; height: 100%; object-fit: cover; }
+.lock-account b { font-weight: var(--weight-semibold); }
+.lock-account span { color: var(--c-white-a80); }
+
+:root[data-pop="Off"] .lock, :root[data-pop="Off"] .lock * { transition-duration: var(--d-reduced); animation-duration: var(--d-reduced); }
+@media (prefers-reduced-motion: reduce) { .lock, .lock * { transition-duration: var(--d-reduced) !important; animation-duration: var(--d-reduced) !important; } }

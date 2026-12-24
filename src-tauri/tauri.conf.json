@@ -1,0 +1,39 @@
+{
+  "productName": "Aervell",
+  "version": "0.0.2",
+  "identifier": "studio.taskbar.glassspike",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "bar",
+        "title": "Glass Spike",
+        "url": "index.html",
+        "transparent": true,
+        "decorations": false,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "shadow": false,
+        "resizable": false,
+        "focus": false,
+        "visible": false,
+        "width": 800,
+        "height": 110
+      }
+    ],
+    "security": { "csp": null }
+  },
+  "bundle": {
+    "active": false,
+    "targets": ["nsis"],
+    "publisher": "Aervell",
+    "shortDescription": "Aervell",
+    "icon": ["icons/icon.ico"],
+    "windows": { "nsis": { "installMode": "currentUser", "installerIcon": "icons/icon.ico", "installerHooks": "./installer.nsh" } }
+  }
+}

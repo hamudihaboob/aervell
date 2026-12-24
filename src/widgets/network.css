@@ -1,0 +1,81 @@
+.network > div { width: 93px; }
+.network-both .chip { display: none; }
+.network-rows { font-size: var(--text-callout); line-height: var(--lh-callout); letter-spacing: var(--track-callout); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.network-rows i { display: inline-block; width: 20px; font-weight: 600; font-size: var(--text-body); line-height: var(--lh-body); letter-spacing: var(--track-body); color: var(--c-net-down); }
+.light .network-rows i { color: var(--c-net-down-light); }
+.network-rows b { font-weight: 600; }
+.network-rows small { margin-left: 4px; font-size: var(--text-sub); line-height: var(--lh-sub); letter-spacing: var(--track-sub); opacity: .76; }
+:root.opaque .network .chip-glyph { background: var(--c-net-glyph-solid); }
+:root.opaque .light .network .chip-glyph { background: var(--c-net-glyph-solid-light); }
+:is([data-pos="Left"], [data-pos="Right"]) .network > div { width: auto; }
+:is([data-pos="Left"], [data-pos="Right"]) .network-rows { display: none; }
+:is([data-pos="Left"], [data-pos="Right"]) .network-both .chip { display: flex; }
+
+.network { position: relative; }
+.network > div, .network-tip { pointer-events: none; }
+.network-tip {
+  position: absolute; z-index: 1; bottom: calc(100% + 11px); left: -6px;
+  display: flex; flex-direction: column; gap: 4px; width: max-content; padding: 6px 18px;
+  isolation: isolate; border-radius: var(--surface-corner); font-variant-numeric: tabular-nums;
+  opacity: 0; visibility: hidden; text-shadow: none;
+  --fade: calc(var(--d-tip-out) * var(--speed, 1));
+  transform: translate(var(--tip-x, 0px), var(--tip-y, 3px));
+  transition: opacity var(--fade) ease-in-out, transform var(--fade) ease-in-out, visibility 0s var(--fade);
+}
+.network-tip canvas { position: absolute; width: 100vw; height: 100vh; z-index: -1; }
+.network-tip:not([data-glass]) {
+  color: white; background: var(--solid-surface);
+  box-shadow: var(--solid-edge);
+}
+.network-detail { display: flex; align-items: center; gap: 7px; }
+.network-detail > span { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex: 1; }
+.network-detail b { text-align: right; }
+.network-detail svg { padding: 3px; background: var(--c-net-down-badge); color: var(--c-net-down); border-radius: 50%; }
+.network-detail + .network-detail svg { transform: rotate(180deg); color: var(--c-net-up); background: var(--c-net-up-badge); }
+.network-tip[data-glass] { color: white; text-shadow: 0 1px 3px var(--c-black-x66); }
+.network-detail small { display: block; opacity: .76; font-size: var(--text-sub); line-height: var(--lh-sub); letter-spacing: var(--track-sub); }
+.network-detail b { display: block; min-width: 60px; font-size: var(--text-body); line-height: var(--lh-body); letter-spacing: var(--track-body); font-weight: 600; }
+.network-detail em { font-size: var(--text-sub); line-height: var(--lh-sub); letter-spacing: var(--track-sub); opacity: .8; margin-left: 3px; }
+.network[data-hover="true"] .network-tip {
+  --fade: calc(var(--d-fold-fade) * var(--speed, 1));
+  visibility: visible; opacity: 1; transform: none; transition-delay: 0s;
+}
+[data-pos="Top"] .network-tip { bottom: auto; top: calc(100% + 11px); --tip-y: -3px; }
+:is([data-pos="Left"], [data-pos="Right"]) .network-tip {
+  bottom: auto; top: 0; left: calc(100% + 9px); width: 58px; box-sizing: border-box;
+  flex-direction: column; gap: 6px; padding: 15px 3px; font-size: var(--text-sub); line-height: var(--lh-sub); letter-spacing: var(--track-sub); overflow-wrap: anywhere;
+  text-align: center; --tip-x: -3px; --tip-y: 0px;
+}
+[data-pos="Right"] .network-tip { left: auto; right: calc(100% + 9px); --tip-x: 3px; }
+:is([data-pos="Left"], [data-pos="Right"]) .network-detail { margin: 0; padding: 0; border: 0; }
+:is([data-pos="Left"], [data-pos="Right"]) .network-detail svg { display: none; }
+:is([data-pos="Left"], [data-pos="Right"]) .network-detail b { min-width: 0; text-align: center; }
+:is([data-pos="Left"], [data-pos="Right"]) .network-detail > span { display: block; }
+:is([data-pos="Left"], [data-pos="Right"]) .network-detail em { display: block; margin: 0; }
+
+/* Zoom lays out the complete reading at the current size each frame.
+   Keep the hit target fixed and grow toward the screen interior. */
+@property --net-size {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+.network-reading { position: relative; height: 22px; }
+.network-reading.network-both { height: 30px; }
+.network-art { position: absolute; left: 0; bottom: 0; width: 93px; zoom: var(--net-size); }
+[data-pos="Top"] .network-art { top: 0; bottom: auto; }
+:is([data-pos="Left"], [data-pos="Right"]) .network .network-reading,
+:is([data-pos="Left"], [data-pos="Right"]) .network-art { width: 22px; height: 22px; }
+[data-pos="Right"] .network-art { right: 0; left: auto; }
+@media (prefers-reduced-motion: no-preference) {
+  .network-reading {
+    --net-size: var(--net-target, 1);
+    left: calc(37.2px * (1 - var(--net-size)));
+    transition: --net-size calc(var(--d-zoom) * var(--speed, 1)) var(--e-zoom);
+  }
+  :is([data-pos="Left"], [data-pos="Right"]) .network-reading {
+    left: auto;
+    top: calc(11px * (var(--net-size) - 1));
+  }
+}
+@media (prefers-reduced-motion: reduce) { .network-tip { transition: none; transform: none; } }

@@ -1,0 +1,70 @@
+@import "./faces.css";
+/* Desktop widgets (MacShell ClockWidget / CalendarWidget / MacWidgets, MIT, (c) 2026 Rickky). Content scales with
+   --s, the widget's size over MacShell's design size; every value below is MacShell's at scale 1. */
+html, body, #root { margin: 0; height: 100%; overflow: hidden; background: transparent; user-select: none; }
+.desk { position: fixed; inset: 0; color: var(--c-fg); }
+.desk-canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.desk-canvas.top { z-index: 5; } /* the menu's glass covers the edit controls under it */
+/* Keep the real desktop visible during decode and on animated wallpapers.
+   The widget text and controls live outside this canvas and stay opaque. */
+.desk-canvas { opacity: .44; transition: opacity var(--d-hover) var(--e-out); }
+.desk-canvas[data-backdrop] { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .desk-canvas { transition: none; } }
+
+/* Edit mode */
+.desk.editing > .widget { cursor: grab; }
+.desk.editing .widget.dragging { cursor: grabbing; }
+.controls { position: absolute; z-index: 4; pointer-events: none; }
+.controls.hidden { visibility: hidden; }
+.controls > * { pointer-events: auto; }
+.controls .remove { position: absolute; top: -9px; left: -9px; display: grid; place-items: center; width: 26px; height: 26px;
+  padding: 0; border: 0; border-radius: var(--r-pill); color: var(--c-white); background: var(--c-desk-frost);
+  box-shadow: inset 0 0 0 1px var(--c-white-a30); cursor: default; }
+
+.controls .grip { position: absolute; right: -12px; bottom: -12px; width: 46px; height: 46px; cursor: nwse-resize; }
+.grip svg { display: block; width: 100%; height: 100%; overflow: visible; shape-rendering: geometricPrecision; }
+.grip .grip-rim { stroke: var(--c-white); stroke-width: 5; }
+.controls.dark .remove { background: var(--c-desk-dark-1); }
+.controls.light .remove { background: var(--c-desk-light-1); color: var(--c-desk-ink); box-shadow: inset 0 0 0 1px var(--c-desk-ink-a12); }
+.controls .remove svg { display: block; stroke-width: 3; }
+.controls .grip, .controls .remove { transition: scale var(--d-hover) var(--e-out); }
+.controls .grip:hover, .controls .remove:hover { scale: 1.07; }
+/* Entering edit mode: each widget's controls grow in, one widget after another (--i, reading order). */
+.controls > * { animation: control-in calc(var(--d-pop) * var(--speed, 1)) var(--e-pop) backwards;
+  animation-delay: calc(var(--i, 0) * var(--d-stagger) * 3 * var(--speed, 1)); }
+@keyframes control-in { from { opacity: 0; transform: scale(.3); filter: blur(3px); } }
+@media (prefers-reduced-motion: reduce) { .controls > * { animation: none; } }
+:root[data-pop="Off"] .controls > * { animation: none; }
+.desk > .arriving { animation: widget-in var(--d-pop) var(--e-pop); }
+@keyframes widget-in {
+  from { transform: scale(.64, .48); }
+  to { transform: scale(1); }
+}
+.desk > .widget.leaving { pointer-events: none; will-change: transform, opacity;
+  animation: widget-out calc(var(--d-pop) * var(--speed, 1)) var(--e-out) forwards; }
+@keyframes widget-out {
+  to { transform: scale(.7); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .desk > :is(.arriving, .widget.leaving) { animation: none; } }
+:root[data-pop="Off"] .desk > :is(.arriving, .widget.leaving) { animation: none; }
+/* Right-click menu */
+.desk-menus { position: fixed; z-index: 6; transform-origin: top left; display: flex; gap: 4px; align-items: flex-start; }
+/* Liquid glass like the other menus (the glass is the layer under it, at --r-menu). */
+.desk-menu { box-sizing: border-box; min-width: 180px; padding: 5px; border-radius: var(--r-menu); background: transparent; }
+.desk.solid .desk-menu { background: var(--c-desk-dark-2); box-shadow: inset 0 0 0 1px var(--c-white-a16); }
+.desk-menu .mrow { display: flex; width: 100%; justify-content: space-between; align-items: center; gap: 28px; padding: 3px 10px;
+  border: 0; border-radius: var(--r-row); color: var(--c-white); background: transparent; font: inherit; text-align: left; }
+.desk-menu .mrow:hover, .desk-menu .mrow:focus-visible { background: var(--c-white-a16); outline: none; }
+.desk-menu .mrow:disabled { opacity: .4; background: transparent; }
+.desk-menu .msep { margin: 4px 10px; border: 0; height: 1px; background: var(--c-white-a16); }
+
+/* Resize: the box morphs (its width and height transition) and the new layout fades in from a blur. */
+.widget .face { position: absolute; inset: 0; border-radius: inherit;
+  animation: desk-morph calc(var(--d-pop) * var(--speed, 1)) var(--e-out) backwards; }
+@keyframes desk-morph { from { filter: blur(10px); opacity: .35; scale: .96; } }
+.widget.dragging { transition-duration: calc(var(--d-pop) * var(--speed, 1)); transition-timing-function: var(--e-pop); }
+@media (prefers-reduced-motion: reduce) { .widget { transition-duration: var(--d-reduced); }
+  .desk .controls .remove { transition: none; scale: none !important; }
+  .widget .face { animation: none; } }
+:root[data-pop="Off"] .widget { transition-duration: var(--d-reduced); }
+:root[data-pop="Off"] .widget .face { animation: none; }

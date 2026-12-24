@@ -1,0 +1,40 @@
+/* The switch and slider every window uses. src/ui/gel.ts moves the knobs; value, travel and hit target stay where they are. */
+/* A pill track, green when on, a long white knob sliding across (MacShell GlassSwitch, 46 x 21, knob 30 x 17). */
+:root .switch { -webkit-appearance: none; appearance: none; display: block; flex: none; position: relative; width: 46px; height: 21px; margin: 0; padding: 0; border: 0;
+  border-radius: var(--r-switch); background: var(--c-white-a18); cursor: pointer; transition: background-color var(--d-switch) ease-out; }
+:root .switch-thumb { pointer-events: none; position: absolute; left: 2px; top: 2px; width: 30px; height: 17px; border-radius: var(--r-pill); background: var(--c-white);
+  box-shadow: 0 1px 3px var(--c-black-a30); }
+:root .switch[data-state="checked"] { background: var(--c-green); }
+:root .switch[data-state="checked"] .switch-thumb { translate: 12px 0; }
+/* Settings' slider: Radix's own parts, drawn as Control Center's (panel.css .controls .slider). */
+:root .prefs .slider-track { position: relative; flex: 1; height: 4px; border-radius: var(--r-tiny); background: var(--c-white-x36); overflow: hidden; }
+:root .prefs .slider-range { position: absolute; height: 100%; background: var(--c-white-a94); }
+:root .prefs .slider-thumb { display: block; width: 21px; height: 14px; border: 0; border-radius: var(--r-thumb); background: var(--c-white); box-shadow: 0 1px 5px var(--c-black-x33); }
+
+:root .controls .slider-fill::after, :root .prefs .slider-thumb, :root .switch .switch-thumb, .icon-choice-thumb { scale: var(--gel-scale, none); }
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-pop="Off"]) :is(.switch .switch-thumb, .icon-choice-thumb) { transition: translate calc(var(--d-base) * var(--speed, 1)) var(--e-control-swell); }
+}
+@media (prefers-reduced-motion: reduce) { :root .switch { transition: none; } }
+/* While held, a glass shader draws the knob and its rail: src/glass.ts in Control Center, else src/ui/knobGlass.ts. */
+:root .slider[data-lens]::before, :root .slider[data-lens] .slider-fill, :root .switch[data-lens],
+:root .slider-root[data-lens] :is(.slider-track,.slider-thumb) { opacity: 0; }
+/* The glass draws its symbols too (src/glass.ts), so it can bend them. */
+canvas[data-discs] ~ .stage .icon-choice[data-lens] svg { visibility: hidden; }
+.icon-choice[data-lens] { background: none; }
+.icon-choice[data-lens] .icon-choice-thumb { opacity: 0; }
+/* The glass can reach over the item beside it: one highlight at a time. */
+.icon-choice[data-lens] .icon-choice-item:enabled:hover:not([data-state="checked"])::before { background-color: transparent; }
+.knob-glass { position: fixed; z-index: 100; pointer-events: none; }
+.knob-glass[hidden] { display: none; }
+/* Solid hides the popup glass canvases (motion.css), not this one. */
+:root.opaque .knob-glass { visibility: visible; }
+/* A tile's text; panel.css prints it on the glass in Control Center. */
+.ink { display: grid; min-width: 0; }
+/* Buttons outside Control Center's tiles that move as one piece (src/ui/gel.ts). A .gel-part moves while its button stays. */
+.gel:not(:has(> .gel-part)), .gel-part { translate: var(--gel-travel, none); scale: var(--gel-scale, none); }
+.gel > :not(.gel-part) { scale: var(--gel-glyph, none); }
+/* Text on them is one print at twice the size, shown at half: see .ink in panel.css. */
+.gel > .ink { position: absolute; left: -50%; top: -50%; width: 200%; height: 200%; zoom: 2; place-self: start; place-content: center; transform: scale(.5); will-change: transform; }
+.gel:has(> .ink) { position: relative; }
+.gel > .ink-size { display: inline; visibility: hidden; }
