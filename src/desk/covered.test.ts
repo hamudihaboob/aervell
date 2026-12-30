@@ -1,5 +1,9 @@
 import { expect, it } from "vitest";
-import { hold } from "./covered";
+import { hold, scrollTiming } from "./covered";
+
+it("limits scrolling to 60 steps per second without changing the speed", () => {
+  expect(scrollTiming(340)).toEqual({ duration: 10000, easing: "steps(600)" });
+});
 
 it("pauses what moves and restarts only what it paused", () => {
   const at = (playState: AnimationPlayState) => ({ playState, pause() { this.playState = "paused"; }, play() { this.playState = "running"; } });

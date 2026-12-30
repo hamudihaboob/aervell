@@ -120,7 +120,6 @@ async fn open_settings(app: AppHandle, route: Option<String>) -> Result<(), Stri
 #[tauri::command]
 async fn toggle_settings(app: AppHandle) -> Result<(), String> {
     match app.get_webview_window("settings") {
-        // Closed to the tray: hidden, so show it again.
         Some(w) if !w.is_visible().unwrap_or(true) => show_settings_on_main(&app, None),
         // A click on the dock makes the bar the foreground window first, so "in front" means settings
         // lost focus moments ago (to that click) rather than being the foreground window now.
@@ -192,20 +191,12 @@ fn show_settings(app: &AppHandle, route: Option<String>) -> Result<(), String> {
         )
         .build()
         .map(|w| {
-            // Closing hides the window (to the tray) instead of destroying it; the dock logo brings it back.
+            // Let close release the Settings webview. The tray and dock can create it again.
             // The dock lights the Aervell logo while this window is shown. Our own windows never reach
             // the dock list (the window hook skips this process), so tell the bars directly.
             let handle = app.clone();
             w.on_window_event(move |e| {
                 match e {
-                    tauri::WindowEvent::CloseRequested { api, .. } => {
-                        api.prevent_close();
-                        look::cancel_look_preview(handle.clone());
-                        if let Some(w) = handle.get_webview_window("settings") {
-                            let _ = w.hide();
-                        }
-                        let _ = handle.emit("studio:open", 0isize);
-                    }
                     tauri::WindowEvent::Focused(false) => {
                         *SETTINGS_BLUR.lock().unwrap_or_else(|e| e.into_inner()) = Some(std::time::Instant::now());
                     }

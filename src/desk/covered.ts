@@ -14,3 +14,9 @@ export function hold(on: boolean, moving: Pick<Animation, "playState" | "pause" 
 }
 
 export const covered = () => document.documentElement.hasAttribute("data-covered");
+
+/** Preserve the 34 px/s pace without redrawing at the monitor's full refresh rate. */
+export function scrollTiming(shift: number) {
+  const seconds = shift / 34;
+  return { duration: seconds * 1000, easing: `steps(${Math.max(1, Math.floor(seconds * 60))})` };
+}

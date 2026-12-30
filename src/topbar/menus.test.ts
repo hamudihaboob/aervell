@@ -14,7 +14,7 @@ it("keeps all seven headings and switches only between open left menus on opt-in
   expect(hoverSwitch("Hover","file","help")).toBe(true);
 });
 it("keeps power actions and never offers them in the desktop file menu",()=>{
-  expect(actions(menus().system)).toEqual(expect.arrayContaining(["restart","shutdown","signout","lockscreen","taskmgr"]));
+  expect(actions(menus().system)).toEqual(expect.arrayContaining(["restart","shutdown","signout","lockscreen","lock","taskmgr"]));
   expect(actions(menus(null).file)).toContain("explorer");
   expect(actions(menus(null).window)).not.toContain("close");
 });

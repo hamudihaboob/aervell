@@ -2,7 +2,8 @@ import { Menu } from "../ui/Menu";
 import { useEffect, useId, useRef, useState } from "react";
 import * as RadioGroup from "@radix-ui/react-radio-group";
 import { Button, Toggle as SwitchControl, Slider as Range, Segmented, Row, PictureChoice } from "../ui/Controls";
-import type { Control as Ctl, Feature } from "./features";
+import { GITHUB_URL, type Control as Ctl, type Feature } from "./features";
+import { checkRelease, diagnostics } from "./support";
 import { onSetting, run, valueOf } from "./actions";
 import { invoke } from "@tauri-apps/api/core";
 import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
@@ -34,11 +35,55 @@ function LookRow({ f }: { f: Feature }) {
   );
 }
 
+function SupportRow({ f }: { f: Feature }) {
+  const id = useId();
+  const [message, setMessage] = useState(f.hint);
+  const [busy, setBusy] = useState(false);
+  const [release, setRelease] = useState(false);
+  if (f.control.kind !== "action") return null;
+  const report = f.id === "general.report";
+  async function act() {
+    setBusy(true);
+    try {
+      if (report) {
+        const { availableMonitors } = await import("@tauri-apps/api/window");
+        try {
+          await navigator.clipboard.writeText(diagnostics(await availableMonitors()));
+          setMessage("Details copied. Paste them into your issue and review before posting.");
+        } catch {
+          setMessage("Couldn’t copy details. You can still describe the problem on GitHub.");
+        }
+        await invoke("launch", { path: GITHUB_URL + "/issues/new" });
+      } else if (release) {
+        await invoke("launch", { path: GITHUB_URL + "/releases/latest" });
+      } else {
+        setMessage("Checking GitHub…");
+        const update = await checkRelease();
+        setRelease(!!update);
+        setMessage(update ? `Aervell ${update} is available on GitHub.` : "You’re up to date.");
+      }
+    } catch {
+      setMessage(report || release ? "Couldn’t open GitHub. Try again." : "Couldn’t check GitHub. Try again later.");
+    } finally {
+      setBusy(false);
+    }
+  }
+  return <Row>
+    <div className="row-text"><span className="row-label">{f.label}</span>
+      <span className="row-hint" id={id} role="status">{message}</span>
+    </div>
+    <div className="row-controls"><Button variant="tinted" disabled={busy} aria-describedby={id} onClick={act}>
+      {release ? "View release" : f.control.button}
+    </Button></div>
+  </Row>;
+}
+
 /** One setting: label and hint on the left, its control on the right. */
 export function FeatureRow({ f }: { f: Feature }) {
   const id = useId();
   const c = f.control;
   if (f.id === "general.look") return <LookRow f={f} />;
+  if (f.id === "general.updates" || f.id === "general.report") return <SupportRow f={f} />;
   if (c.kind === "place") return <PlaceRow f={f} />;
   if (c.kind === "swatches") return <Swatches id={f.id} label={f.label} c={c} />;
   if (c.kind === "slider" && !f.unavailable) return f.id === "desk.fps"

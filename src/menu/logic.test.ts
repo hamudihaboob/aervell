@@ -1,10 +1,14 @@
 import { describe, expect, it } from "vitest";
 import {
-  calc, cleanPins, convert, countLaunch, flat, groupResults, isPackaged, rankApps, spotResults, isTypingKey, keepSelection, matchSettings, nextIndex, pinnedView, relTime,
+  ACTIONS, calc, cleanPins, convert, countLaunch, flat, groupResults, isPackaged, rankApps, spotResults, isTypingKey, keepSelection, matchSettings, nextIndex, pinnedView, relTime,
   togglePin, webUrl, type FileHit,
 } from "./logic";
 
 const app = (name: string) => ({ name, path: `shell:AppsFolder\\${name}` });
+it("keeps the screen saver out of Windows lock actions", () => {
+  expect(matchSettings("lock", ACTIONS).map(a => a.uri)).toEqual(["power:lock"]);
+  expect(matchSettings("screensaver", ACTIONS).map(a => a.uri)).toEqual(["studio:lock"]);
+});
 const file = (name: string): FileHit => ({ name, path: `C:\\d\\${name}`, folder: "C:\\d", dir: false });
 const titles = (q: string, apps: { name: string; path: string }[], files: FileHit[] | null) =>
   groupResults(q, apps, files).map((g) => g.title);
@@ -32,8 +36,7 @@ describe("search results", () => {
   });
   it("spotlight_modes_narrow_results", () => {
     expect(groupResults("sleep", [], null)[0].hits[0].path).toBe("power:sleep");
-    // Our screen comes first for "lock"; Windows' own lock comes after it.
-    expect(groupResults("lock", [], null, "actions")[0].hits.map((h) => h.path)).toEqual(["studio:lock", "power:lock"]);
+    expect(groupResults("lock", [], null, "actions")[0].hits.map((h) => h.path)).toEqual(["power:lock"]);
     expect(groupResults("restart", [app("Restart helper")], null, "actions")[0].hits[0].path).toBe("power:restart");
     expect(groupResults("zzqq", [app("zzqq")], [file("zzqq.txt")], "files").map((g) => g.title)).toEqual(["Documents"]);
     expect(groupResults("zzqq", [], null, "files")).toEqual([]);

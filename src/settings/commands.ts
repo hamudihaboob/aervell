@@ -17,4 +17,4 @@ export const COMMANDS: Record<string, (v?: unknown) => unknown> = {
 
 /** Ids a window handles itself: Settings.tsx moves between its own screens; the Win menu confirms
  *  Restart, Shut down and Sign out with a second click. */
-export const HANDLED_IN_UI = new Set(["widgets.add", "menu.restart", "menu.shutdown", "menu.signout"]);
+export const HANDLED_IN_UI = new Set(["widgets.add", "menu.restart", "menu.shutdown", "menu.signout", "general.updates", "general.report"]);

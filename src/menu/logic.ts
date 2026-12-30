@@ -13,8 +13,8 @@ const CAP = { apps: 5, settings: 4, files: 5 };
 /** System actions Spotlight can run: power ones go through the power confirm (Menu.tsx). */
 export const ACTIONS: SettingsPage[] = [
   { name: "Sleep", uri: "power:sleep", keywords: ["suspend", "standby"] },
-  { name: "Lock Screen", uri: "studio:lock", keywords: ["lock", "clock", "music", "lyrics", "screensaver"] },
-  { name: "Lock PC Now", uri: "power:lock", keywords: ["lock", "windows"] },
+  { name: "Lock PC Now", uri: "power:lock", keywords: ["lock", "windows", "lock screen"] },
+  { name: "Show Screen Saver", uri: "studio:lock", keywords: ["clock", "music", "lyrics", "screensaver"] },
   { name: "Restart…", uri: "power:restart", keywords: ["reboot"] },
   { name: "Shut Down…", uri: "power:shutdown", keywords: ["power", "off", "turn"] },
   { name: "Sign Out…", uri: "power:signout", keywords: ["log", "logout"] },

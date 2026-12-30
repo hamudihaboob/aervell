@@ -89,7 +89,7 @@ function Account({ locks }: { locks: boolean }) {
   return <div className="lock-account">
     <i>{picture ? <img src={picture} alt="" /> : account?.name.slice(0, 1).toUpperCase()}</i>
     <b>{account?.name}</b>
-    <span>{locks ? "Press Space to sign in" : "Press Space to close"}</span>
+    <span>{locks ? "PC unlocked · Press Space to lock" : "PC unlocked · Press Space to close"}</span>
   </div>;
 }
 

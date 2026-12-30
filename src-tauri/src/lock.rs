@@ -71,7 +71,7 @@ fn build(app: &AppHandle) -> tauri::Result<()> {
         let main = primary.as_ref() == Some(&key.device);
         let page = if main { "lock.html#main" } else { "lock.html" };
         let win = WebviewWindowBuilder::new(app, format!("lock-{}", NEXT.fetch_add(1, Ordering::SeqCst)), WebviewUrl::App(page.into()))
-            .title("Lock screen")
+            .title("Aervell Screen Saver")
             .transparent(true)
             .decorations(false)
             .always_on_top(true)
@@ -330,7 +330,7 @@ impl Desktop {
 /// One reference frame for the glass shaders and fallback when DWM is unavailable.
 #[tauri::command]
 pub async fn lock_wallpaper(window: WebviewWindow) -> Result<tauri::ipc::Response, String> {
-    let rect = screen(&window).map(|s| s.0).ok_or("Lock screen closed")?;
+    let rect = screen(&window).map(|s| s.0).ok_or("Screen saver closed")?;
     tauri::async_runtime::spawn_blocking(move || {
         if let Some(bytes) = engine_frame(rect) {
             return Ok(tauri::ipc::Response::new(bytes));

@@ -27,7 +27,7 @@ Aervell replaces the Windows taskbar. The glass is drawn live, so the dock, menu
 
 ![Search showing apps](images/search.jpg)
 
-**Lock screen.** A big clock and your music on every screen, whenever you want it.
+**Screen saver.** A big clock and your music on every screen. Your PC stays unlocked while it shows. Choose **Lock PC Now** or press **Win + L** to lock Windows immediately.
 
 Prefer it plain? Settings, Appearance has a solid look without glass.
 
@@ -47,7 +47,8 @@ Prefer it plain? Settings, Appearance has a solid look without glass.
 
 - **This is an early version.** So far it has only been tested on one PC, a desktop with two screens. Laptops, other display scaling and other setups may show problems. Please [report them](https://github.com/hamudihaboob/aervell/issues) or tell us on [Discord](https://discord.gg/awU9CXXxne).
 - **Want your taskbar back?** Click the small arrow at the top right, right-click the Aervell icon and choose **Quit and restore taskbar**, or press `Ctrl + Alt + Shift + R`. Uninstalling in Windows Settings, Apps brings it back too.
-- **Updates are not automatic.** Download the new installer and run it. Your settings stay.
+- **Updates are manual.** Go to Settings → General → About and choose **Check for updates**. Download the new installer and run it. Your settings stay.
+- **Report a bug** in About copies the app version, display sizes and scaling to your clipboard and opens GitHub. You decide what to paste and post.
 
 ## Privacy
 
@@ -56,6 +57,7 @@ Aervell has no account, no ads and no tracking. It goes online only for:
 - **Weather:** the coordinates of the city you picked go to Open-Meteo.
 - **Currencies:** exchange rates come from the European Central Bank.
 - **Calendar:** only if you paste a calendar link, that calendar is read directly.
+- **Updates:** only when you check, Aervell requests the latest public release from GitHub.
 
 Reminders, notes and settings stay on your PC.
 

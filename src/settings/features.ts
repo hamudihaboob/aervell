@@ -1,3 +1,4 @@
+import { version } from "./support";
 // Every feature the app UI shows, as data. A feature's `id` is the key its real handler will be
 // registered under in actions.ts; the screens only read this file.
 // Stripped down on 2026-12-08: features come back one
@@ -44,13 +45,15 @@ export const PAGES: Page[] = [
       choice("general.clock", "Time format", ["12-hour", "24-hour"], "12-hour shows AM and PM. Applies to the menu bar, Dock and widget clocks."),
       toggle("general.earPause", "Pause when an AirPod comes out", "Music plays again when you put it back.", true),
     ] },
-    { title: "Lock Screen", features: [
-      action("lock.open", "Lock screen", "Show", "Clock, music and lyrics on every screen. Lock Screen in the menu bar and in search opens it too. Your PC is not locked while it shows. Lyrics come from your own music files (an .lrc file beside the song, or lyrics saved in it)."),
+    { title: "Screen Saver", features: [
+      action("lock.open", "Clock, music and lyrics", "Show", "Your PC stays unlocked while the screen saver is visible. Press Win + L to lock Windows immediately. Lyrics come from your music files or matching .lrc files."),
       choice("lock.idle", "Show when idle", ["Off", "1 minute", "2 minutes", "5 minutes", "10 minutes", "15 minutes", "30 minutes"], "Not during fullscreen apps or while a video keeps the screen on."),
       toggle("lock.glassClock", "Glass clock", "The digits show the wallpaper through them. Off makes them white. The Solid appearance always has white digits.", true),
       choice("lock.exit", "When it closes", ["Lock PC", "Desktop"], "Lock the PC with the normal Windows lock screen, which asks for your PIN or password, or go back to the desktop."),
     ] },
     { title: "About", features: [
+      action("general.updates", `Aervell ${version}`, "Check for updates", "Check GitHub for a newer release."),
+      action("general.report", "Report a bug", "Copy and open GitHub", "Copy the app version, display sizes and scaling. Paste them into a GitHub issue and review before posting."),
       action("general.discord", "Discord", "Open", "Ask questions, share ideas and report bugs."),
       action("general.github", "GitHub", "Open", "New versions and known problems."),
       ...(SUPPORT_URL ? [action("general.coffee", "Support Aervell", "Donate", "Aervell is free. A donation is voluntary and unlocks nothing.")] : []),

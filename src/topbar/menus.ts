@@ -38,7 +38,7 @@ export function menuRows(f:Front|null,recent:{name:string;path:string}[],cfg:Rec
     system: sections([cmd("About This PC","uri:ms-settings:about"),settings,cmd("Aervell Settings…","settings")],
       [cmd("Microsoft Store…","uri:ms-windows-store://home"),files],[{...task,label:"Force Quit…"}],
       [cmd("Sleep","sleep"),cmd("Restart…","restart"),cmd("Shut Down…","shutdown")],
-      [cmd("Lock Screen","lockscreen"),cmd("Sign Out…","signout")]),
+      [cmd("Show Screen Saver","lockscreen"),cmd("Lock PC Now","lock"),cmd("Sign Out…","signout")]),
     app:f?sections([cmd("About "+f.name,"info"),...(firefox?[cmd("Preferences…","firefox:preferences")]:native("app"))],
       f.exe?[cmd("Open File Location","location"),...(!f.explorer?[cmd("Run as Administrator…","admin")]:[])]:[],
       [cmd("Hide "+f.name,"hide"),cmd("Hide Others","others"),cmd("Show All","showAll")],

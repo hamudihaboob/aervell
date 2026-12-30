@@ -1,7 +1,7 @@
 // Now Playing widget, laid out as MacShell's PlayerWidget.qml, PlayerBtn.qml, PlayerGlyph.qml and PlayerArt.qml
 // (MIT, (c) 2026 Rickky), for the Windows media session. Everything is placed in MacShell's reference units (RU):
 // Small and Medium are 202 RU tall, Large is 446 RU wide, and the contents are drawn at MacShell's 0.8 player scale.
-import { covered } from "./covered";
+import { covered, scrollTiming } from "./covered";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { Button } from "../ui";
@@ -69,7 +69,7 @@ function Marquee({ text }: { text: string }) {
     const rest = () => { wait = window.setTimeout(() => {
       // Measured now: at the start the font may not have loaded yet.
       const shift = (strip.firstElementChild as HTMLElement).offsetWidth + parseFloat(getComputedStyle(strip).columnGap);
-      a = strip.animate([{ translate: "0" }, { translate: `${-shift}px` }], { duration: shift / 34 * 1000, easing: "linear" });
+      a = strip.animate([{ translate: "0" }, { translate: `${-shift}px` }], scrollTiming(shift));
       if (covered()) a.pause();
       a.onfinish = () => { a?.cancel(); rest(); };
     }, 2400); };

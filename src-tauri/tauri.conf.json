@@ -1,6 +1,6 @@
 {
   "productName": "Aervell",
-  "version": "0.0.2",
+  "version": "0.0.3",
   "identifier": "studio.taskbar.glassspike",
   "build": {
     "beforeDevCommand": "npm run dev",
