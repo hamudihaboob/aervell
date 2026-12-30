@@ -10,20 +10,12 @@ pub struct Look {
     mode: &'static str,
     backdrop: bool,
     reason: &'static str,
-    appearance: &'static str,
     policy: &'static str,
 }
 
 fn resolve(s: &Settings, transparency: bool) -> Look {
-    let appearance = if s.get("general.look").and_then(|v| v.as_str()) == Some("Solid") {
-        "Solid"
-    } else {
-        "Glass"
-    };
     let (mode, reason) = if !transparency {
         ("Solid", "transparency")
-    } else if appearance == "Solid" {
-        ("Solid", "manual")
     } else {
         ("Glass", "normal")
     };
@@ -31,7 +23,6 @@ fn resolve(s: &Settings, transparency: bool) -> Look {
         backdrop: mode != "Solid" && s.get("menu.captures").and_then(|v| v.as_bool()) != Some(true),
         mode,
         reason,
-        appearance,
         policy: "Never",
     }
 }
@@ -82,7 +73,7 @@ pub fn refresh(app: &AppHandle) {
 }
 
 pub fn changed(app: &AppHandle, id: &str, value: &serde_json::Value, preview: bool) {
-    if !matches!(id, "general.look" | "menu.captures") {
+    if id != "menu.captures" {
         return;
     }
     let mut state = STATE.lock().unwrap();
@@ -118,12 +109,11 @@ mod tests {
     use serde_json::json;
     #[test]
     fn preview_overlay_reverts_without_changing_saved_preferences() {
-        let saved = Settings::from_iter([("general.look".into(), json!("Glass"))]);
         let mut state = State::default();
-        state.preview.insert("general.look".into(), json!("Solid"));
-        assert_eq!(state.effective(saved.clone()).mode, "Solid");
+        state.preview.insert("menu.captures".into(), json!(true));
+        assert!(!state.effective(Settings::new()).backdrop);
         state.preview.clear();
-        assert_eq!(state.effective(saved).mode, "Glass");
+        assert!(state.effective(Settings::new()).backdrop);
     }
 
     #[test]
@@ -141,7 +131,7 @@ mod tests {
         assert_eq!(resolve(&s, true).mode, "Glass");
         assert_eq!(resolve(&s, false).mode, "Solid");
         s.insert("general.look".into(), json!("Solid"));
-        assert_eq!(resolve(&s, true).mode, "Solid");
+        assert_eq!(resolve(&s, true).mode, "Glass");
         assert_eq!(resolve(&s, false).reason, "transparency");
     }
 
@@ -149,7 +139,7 @@ mod tests {
     fn visibility_does_not_replace_the_selected_material() {
         let mut s = Settings::new();
         s.insert("menu.captures".into(), json!(true));
-        for (choice, mode) in [("Glass", "Glass"), ("Solid", "Solid"), ("Glass", "Glass")] {
+        for (choice, mode) in [("Glass", "Glass"), ("Solid", "Glass"), ("Glass", "Glass")] {
             s.insert("general.look".into(), json!(choice));
             assert_eq!(resolve(&s, true).mode, mode);
             assert!(!resolve(&s, true).backdrop);

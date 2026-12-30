@@ -1052,7 +1052,7 @@ dependencies = [
 
 [[package]]
 name = "glass-spike"
-version = "0.0.3"
+version = "0.1.0"
 dependencies = [
  "serde",
  "serde_json",

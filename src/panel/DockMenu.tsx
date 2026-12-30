@@ -1,3 +1,4 @@
+import FolderPanel from "./FolderPanel";
 import { Button } from "../ui/Button";
 import { Divider } from "../ui/Surfaces";
 import { Menu, MenuRow } from "../ui/Menu";
@@ -19,7 +20,12 @@ async function loadEntries(target:{path:string;hwnd:number},size:number): Promis
 
 const menuIcon = (src:string) => <img src={src} width={16} height={16} alt="" draggable={false} />;
 
-export default function DockMenu({target:t, close, onReady}: {target:Target; close:()=>void; onReady:()=>void}) {
+type Props = {target:Target; close:()=>void; onReady:()=>void};
+export default function DockMenu(props: Props) {
+  return props.target.id === "folder" ? <FolderPanel {...props} path={props.target.path} /> : <Actions {...props} />;
+}
+
+function Actions({target:t, close, onReady}: Props) {
   const [links,setLinks] = useState<[number,string,string][]>([]);
   const [entries,setEntries] = useState<JumpEntry[]>([]);
   const [appName,setAppName] = useState(t.name);

@@ -39,7 +39,7 @@ describe("strip-down", () => {
   it("only exposes the current settings and their first-launch defaults", async () => {
     const {preferences}=await import("./features");
     expect(preferences()).toEqual({
-      "general.look":"Glass", "general.launchAtSignIn":true, "menu.captures":false, "general.clock":"12-hour", "general.earPause":true,
+      "general.visibility":"Always", "general.launchAtSignIn":true, "menu.captures":false, "general.clock":"12-hour", "general.earPause":true,
       "dock.special":"Windows", "dock.size":56, "general.edge":4,
       // Desktop widgets (2026-12-20): the Weather city, temperature unit and currency pairs.
       "desk.weatherCity":undefined, "desk.tempUnit":"Celsius", "desk.rates":undefined,
@@ -100,9 +100,9 @@ it("links to Discord and GitHub, and to the donation page only once there is one
 // The settings window's panes (MacShell's grouped sidebar).
 it("groups the panes and finds them by name, setting or hint", async () => {
   const { PAGES, searchPages } = await import("./features");
-  expect(PAGES.map((p) => [p.id, p.group])).toEqual([["general", 1], ["appearance", 1], ["dock", 2], ["menubar", 2], ["widgets", 3]]);
+  expect(PAGES.map((p) => [p.id, p.group])).toEqual([["general", 1], ["presets", 1], ["dock", 2], ["menubar", 2], ["widgets", 3]]);
   const ids = (q: string) => searchPages(q).map((p) => p.id);
-  expect(ids("")).toEqual(["general", "appearance", "dock", "menubar", "widgets"]);
+  expect(ids("")).toEqual(["general", "presets", "dock", "menubar", "widgets"]);
   expect(ids("fahrenheit")).toEqual(["widgets"]);
   expect(ids("GENIE")).toEqual(["dock"]);
   expect(ids("screenshots")).toEqual(["general"]);

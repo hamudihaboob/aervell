@@ -48,7 +48,7 @@ export const PAGES: Page[] = [
     { title: "Screen Saver", features: [
       action("lock.open", "Clock, music and lyrics", "Show", "Your PC stays unlocked while the screen saver is visible. Press Win + L to lock Windows immediately. Lyrics come from your music files or matching .lrc files."),
       choice("lock.idle", "Show when idle", ["Off", "1 minute", "2 minutes", "5 minutes", "10 minutes", "15 minutes", "30 minutes"], "Not during fullscreen apps or while a video keeps the screen on."),
-      toggle("lock.glassClock", "Glass clock", "The digits show the wallpaper through them. Off makes them white. The Solid appearance always has white digits.", true),
+      toggle("lock.glassClock", "Glass clock", "The digits show the wallpaper through them. Off makes them white.", true),
       choice("lock.exit", "When it closes", ["Lock PC", "Desktop"], "Lock the PC with the normal Windows lock screen, which asks for your PIN or password, or go back to the desktop."),
     ] },
     { title: "About", features: [
@@ -60,16 +60,20 @@ export const PAGES: Page[] = [
       action("general.licences", "Open source licences", "Show", "The people whose work is part of Aervell, and their licences."),
     ] },
   ] },
-  { id: "appearance", title: "Appearance", group: 1, icon: "pane-appearance", tint: "violet", keys: "look glass solid material theme", sections: [
-    { title: "Appearance", features: [
-      choice("general.look", "Appearance", ["Glass", "Solid"], "The material of the dock, menu bar and menus"),
+  { id: "presets", title: "Desktop Presets", group: 1, icon: "pane-appearance", tint: "violet", keys: "layout share backup appearance", sections: [
+    { title: "Desktop Presets", features: [
+      action("desktop.presets", "Desktop layout", "Save preset", "Save or import a .aervell file with dock, menu bar, Island and widget layout settings."),
     ] },
   ] },
   { id: "dock", title: "Desktop & Dock", group: 2, icon: "pane-dock", tint: "sky", keys: "icon size edge distance special genie animation minimize", sections: [
     { title: "Desktop & Dock", features: [
+      choice("general.visibility", "Show dock", ["Always", "Smart hide", "Peek", "Only on desktop"], "Smart hide moves the dock away when a window overlaps it. Move to the screen edge to bring it back."),
       choice("dock.special", "Special icon", ["Windows", "Recycle Bin", "This PC", "Downloads"]),
       slider("dock.size", "Icon size", 32, 96, 56, "px"),
       slider("general.edge", "Distance from edge", 0, 32, 4, "px"),
+    ] },
+    { title: "Dock Folders", features: [
+      action("dock.folders", "Pinned folders", "Add folder", "Open a folder from the dock to browse its contents."),
     ] },
     { title: "Experimental", features: [
       toggle("dock.genie", "Genie animation", "Animate windows into and out of the Dock. Shadows may flicker. Replaces Windows minimize and maximize animations while enabled."),

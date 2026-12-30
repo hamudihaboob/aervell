@@ -16,6 +16,12 @@ describe("dock visibility", () => {
   it("desktop_only_still_peeks_at_the_edge", () => {
     expect(shown("Only on desktop", { reveal: true, desktop: false })).toBe(true);
   });
+  it("hides only on overlap and allows edge reveal", () => {
+    const state = { reveal: false, desktop: false, overlap: true };
+    expect(shown("Smart hide", state)).toBe(false);
+    expect(shown("Smart hide", { ...state, reveal: true })).toBe(true);
+    expect(shown("Smart hide", { ...state, overlap: false })).toBe(true);
+  });
   it("unknown_mode_is_always", () => {
     expect(shown("Sometimes", { reveal: false, desktop: false })).toBe(true);
   });

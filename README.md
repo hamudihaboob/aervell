@@ -9,7 +9,11 @@ Aervell replaces the Windows taskbar. The glass is drawn live, so the dock, menu
 
 ## What you get
 
-**Dock.** Your pinned and running apps on glass. Choose the icon size and how far it sits from the edge.
+**Dock.** Choose the icon size and distance from the edge in Settings → Desktop & Dock. Set **Show dock** to **Smart hide** to move the dock out of the way when a window overlaps it. Move to the screen edge to bring it back.
+
+**Dock folders.** Choose **Add folder** in Desktop & Dock. Click its dock icon to browse up to 120 items, or right-click to open it in File Explorer. Removing the shortcut leaves your files in place.
+
+**Desktop presets.** Save a .aervell file in Settings → Desktop Presets, then preview and apply it on another desktop. It includes dock settings, menu bar settings, Island style and widget layouts. Personal content, app pins, picture paths and folder shortcuts stay local. Undo is available while you stay on the presets page.
 
 **Menu bar.** Menus for the app in front, your tray icons, the date and the time.
 
@@ -29,8 +33,6 @@ Aervell replaces the Windows taskbar. The glass is drawn live, so the dock, menu
 
 **Screen saver.** A big clock and your music on every screen. Your PC stays unlocked while it shows. Choose **Lock PC Now** or press **Win + L** to lock Windows immediately.
 
-Prefer it plain? Settings, Appearance has a solid look without glass.
-
 ![Aervell's settings window](images/settings.jpg)
 
 <sub>The pictures show Aervell's own windows with sample content on a sample wallpaper.</sub>
@@ -41,7 +43,7 @@ Prefer it plain? Settings, Appearance has a solid look without glass.
 2. Open it. It installs for your account only and does not ask for administrator rights.
 3. Windows may show "Windows protected your PC", because the installer is not signed yet (a certificate costs money). If you trust this page, choose **More info**, then **Run anyway**. The release lists a SHA-256 checksum, so you can check that your file is the same one.
 
-**You need** Windows 11. A graphics card that supports WebGL draws the glass; without one, Aervell uses the solid look.
+**You need** Windows 11. A graphics card that supports WebGL draws the glass; if WebGL is unavailable or Windows transparency effects are off, Aervell uses an opaque fallback.
 
 ## Good to know
 

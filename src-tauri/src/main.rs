@@ -7,6 +7,7 @@ mod autostart;
 mod bars;
 mod sysinfo;
 mod settings;
+mod desktop_tools;
 mod desk;
 mod desk_data;
 mod dock_actions;
@@ -410,7 +411,7 @@ fn relayout(app: &AppHandle) {
     let height = shell::dock_height(store.get_f64("dock.size", 32.0, 96.0, 56.0)); // matches barStyle in settings-bar.ts
     let edge = store.get_f64("general.edge", 0.0, 32.0, 4.0);
     // A dock that peeks away or shows only on the desktop floats: reserving space for it would leave a gap.
-    let always = store.get_str("general.visibility", &["Always", "Peek", "Only on desktop"], "Always") == "Always";
+    let always = store.get_str("general.visibility", &["Always", "Smart hide", "Peek", "Only on desktop"], "Always") == "Always";
     let reserve = always && store.get_str("general.windows", &["Reserve space", "Float over"], "Reserve space") == "Reserve space";
     let captures = store.get_bool("menu.captures", false);
     shell::CAPTURE_VISIBLE.store(captures, Ordering::SeqCst);
@@ -551,6 +552,7 @@ fn system_action(what: String) -> Result<(), String> {
 fn poll_thread(app: AppHandle) {
     std::thread::spawn(move || {
         let mut desktop_drag = dock_actions::DesktopDrag::default();
+        let mut overlap_was = HashMap::<String, bool>::new();
         let mut inside_was: HashMap<String, bool> = HashMap::new();
         let mut layouts = HashMap::<String, shell::AutoLayout>::new();
         for n in 0u64.. {
@@ -567,6 +569,7 @@ fn poll_thread(app: AppHandle) {
                 || layouts.values().any(shell::AutoLayout::pending);
             let foreground = check_layout.then(shell::foreground_monitor);
             let windows = if check_layout { icons::z_order() } else { Vec::new() };
+            let smart = check_layout && app.state::<settings::Store>().get_str("general.visibility", &["Smart hide"], "") == "Smart hide";
             // Read each tick: screens come and go (bars.rs).
             for bar in bars::all() {
                 if cursor {
@@ -589,6 +592,14 @@ fn poll_thread(app: AppHandle) {
                         continue;
                     };
                     let (mon, maximized, full) = shell::display_state(center, &windows);
+                    let label = bar.win.label();
+                    let overlap = smart && {
+                        let pills = PILLS.lock().unwrap_or_else(|e| e.into_inner()).get(label).cloned().unwrap_or_default();
+                        shell::dock_overlap(&windows, &pills)
+                    };
+                    if overlap_was.insert(label.to_owned(), overlap) != Some(overlap) {
+                        let _ = bar.win.emit_to(label, "dock:overlap", overlap);
+                    }
                     if full {
                         layouts.remove(bar.win.label());
                     } else {
@@ -708,7 +719,7 @@ fn main() {
         .manage(settings::Store::open(settings::path()))
         .register_uri_scheme_protocol("glass", |_, req| capture::response(req.uri().path()))
         .register_uri_scheme_protocol("deskimg", |_, req| desk_data::image_response(req.uri().path()))
-        .invoke_handler(tauri::generate_handler![look::current_look, look::cancel_look_preview, dock_connected, set_hit, apps, dock_actions::dock_close, dock_actions::recycle_drop, bin_target::bin_target, dock_actions::empty_bin, dock_actions::winx_links, jumps::dock_entries, jumps::dock_entry, dock_actions::dock_properties, dock_actions::dock_windows, dock_actions::dock_window, icon, launch, open_licences, activate, open, battery, media::media, media::media_do, media::media_seek, open_settings, toggle_settings, minimize_settings, settings_open, system_action, settings::get_settings, settings::set_setting, window_events::desktop_focused, capture::glass_shared, start_apps, toggle_menu, system_state, set_radio, power, bar_monitor, app_volume, sysinfo::net_rates, sysinfo::master_volume, sysinfo::set_master, panels::panel, panels::panel_ready, panels::panel_fit, panels::panel_settle, panels::network_state, panels::quick_state, panels::levels, panels::set_brightness, panels::set_quick, airpods::airpods_disconnect, pickers::networks, pickers::join_network, pickers::bluetooth_devices, pickers::pair_device, pickers::project_mode, pickers::power_status, panels::access_state, panels::audio_outputs, panels::set_output, panels::open_flyout, tray::tray_icons, tray::tray_icon, tray::tray_click, notes::notes_list, notes::notes_icon, notes::notes_dismiss, menu::all_apps, menu::recent_files, menu::account, menu::launch_admin, menu::reveal, menu::search_files, topbar::commands::clipboard_menu, topbar::commands::app_dark, topbar::front_app, topbar::window_do, window_fx::dock_icons, topbar::topbar_buttons, topbar::topbar_state, topbar::topbar_wallpaper, topbar::topbar_frame, topbar::topbar_name, topbar::topbar_status, topbar::widget_display, desk::desk_engine_fps, desk::desk_monitor, desk::desk_rects, desk::desk_edit, desk::desk_editing, desk::desk_focus, desk::desk_wallpaper, desk_data::desk_text, desk_data::desk_text_set, desk_data::desk_text_open, desk_data::desk_photos, desk_data::desk_pick_image, desk_data::desk_batteries, desk_data::desk_rates, words::own_lyrics, lock::lock_open, lock::lock_leave, lock::lock_ready, lock::lock_opacity, lock::lock_wallpaper, island::island_area, island::island_shown, island::island_main, island::island_quiet, island::island_now, island::island_quick, island::island_calendar, beat::island_listen])
+        .invoke_handler(tauri::generate_handler![desktop_tools::choose_folder, desktop_tools::folder_items, desktop_tools::preset_file, desktop_tools::preset_screens, look::current_look, look::cancel_look_preview, dock_connected, set_hit, apps, dock_actions::dock_close, dock_actions::recycle_drop, bin_target::bin_target, dock_actions::empty_bin, dock_actions::winx_links, jumps::dock_entries, jumps::dock_entry, dock_actions::dock_properties, dock_actions::dock_windows, dock_actions::dock_window, icon, launch, open_licences, activate, open, battery, media::media, media::media_do, media::media_seek, open_settings, toggle_settings, minimize_settings, settings_open, system_action, settings::get_settings, settings::set_setting, window_events::desktop_focused, capture::glass_shared, start_apps, toggle_menu, system_state, set_radio, power, bar_monitor, app_volume, sysinfo::net_rates, sysinfo::master_volume, sysinfo::set_master, panels::panel, panels::panel_ready, panels::panel_fit, panels::panel_settle, panels::network_state, panels::quick_state, panels::levels, panels::set_brightness, panels::set_quick, airpods::airpods_disconnect, pickers::networks, pickers::join_network, pickers::bluetooth_devices, pickers::pair_device, pickers::project_mode, pickers::power_status, panels::access_state, panels::audio_outputs, panels::set_output, panels::open_flyout, tray::tray_icons, tray::tray_icon, tray::tray_click, notes::notes_list, notes::notes_icon, notes::notes_dismiss, menu::all_apps, menu::recent_files, menu::account, menu::launch_admin, menu::reveal, menu::search_files, topbar::commands::clipboard_menu, topbar::commands::app_dark, topbar::front_app, topbar::window_do, window_fx::dock_icons, topbar::topbar_buttons, topbar::topbar_state, topbar::topbar_wallpaper, topbar::topbar_frame, topbar::topbar_name, topbar::topbar_status, topbar::widget_display, desk::desk_engine_fps, desk::desk_monitor, desk::desk_rects, desk::desk_edit, desk::desk_editing, desk::desk_focus, desk::desk_wallpaper, desk_data::desk_text, desk_data::desk_text_set, desk_data::desk_text_open, desk_data::desk_photos, desk_data::desk_pick_image, desk_data::desk_batteries, desk_data::desk_rates, words::own_lyrics, lock::lock_open, lock::lock_leave, lock::lock_ready, lock::lock_opacity, lock::lock_wallpaper, island::island_area, island::island_shown, island::island_main, island::island_quiet, island::island_now, island::island_quick, island::island_calendar, beat::island_listen])
         .setup(move |app| {
             look::refresh(app.handle());
             // Skip a scheduler round trip on the actual sign-in path.

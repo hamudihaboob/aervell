@@ -3,7 +3,7 @@ import { heldKnob } from "./ui/gel";
 import { useLayoutEffect, useRef, type RefObject } from "react";
 import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
 import { Glass } from "./glass";
-import { tintSolid, useLook } from "./look";
+import { useLook } from "./look";
 import { setEco } from "./optics";
 import { glassParams } from "./settings-bar";
 
@@ -15,7 +15,7 @@ export function useMaterial(canvas: RefObject<HTMLCanvasElement | null>, restric
   const backdrop = !solid && look?.backdrop === true;
   const canvasKey = solid ? "solid" : backdrop ? "live" : "translucent";
   useLayoutEffect(() => {
-    document.documentElement.classList.toggle("solid-tint", tintSolid(look?.mode, look?.reason) || (restricted && look?.mode !== "Solid" && !!look));
+    document.documentElement.classList.toggle("solid-tint", (restricted && look?.mode !== "Solid" && !!look));
   }, [look?.mode, look?.reason, restricted]);
   const glass = useRef<Glass | null>(null);
   useLayoutEffect(() => {

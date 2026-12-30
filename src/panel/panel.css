@@ -437,3 +437,16 @@ button.switch-row:hover, .choice:hover .choice-name { color: var(--fg-muted); }
 .dock-menu .jump-line:is(:hover,:focus-within) .jump-more { opacity: 1; }
 .dock-menu .jump-list::before { display: none; }
 .dock-menu .jump-list .mrow:is(:hover,:focus-visible) { background: var(--c-white-a15); }
+
+.root .panel.dock-menu:has(.folder-panel) { width: 350px; max-width: none; }
+.folder-panel { box-sizing: border-box; width: 100%; padding: var(--space-2); }
+.folder-heading { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.folder-heading strong, .folder-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.folder-heading button { flex: none; color: var(--fg-muted); padding: var(--space-1) var(--space-2); border-radius: var(--r-row); font-size: var(--text-callout); }
+.folder-items { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); max-height: min(360px, var(--menu-height, 360px)); overflow: hidden auto; scrollbar-width: thin; }
+.folder-items button { display: grid; justify-items: center; gap: var(--space-1); padding: var(--space-2) var(--space-1); border-radius: var(--r-control); }
+.folder-items button:is(:hover, :focus-visible), .folder-heading button:is(:hover, :focus-visible) { background: var(--c-hover); }
+.folder-name { width: 100%; font-size: var(--text-callout); }
+.folder-items .tile-icon { display: grid; place-items: center; height: 36px; }
+.folder-items button { min-width: 0; grid-template-columns: minmax(0, 1fr); }
+.folder-items button:focus-visible { outline-offset: -2px; }

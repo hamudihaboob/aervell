@@ -1,6 +1,5 @@
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
-import { tintSolid } from "./look";
 
 it("uses a floating-point corner multiplier even when popup stretch is exactly one", async () => {
   const { cornerProfile, fragmentShader } = await import("./glass");
@@ -8,13 +7,6 @@ it("uses a floating-point corner multiplier even when popup stretch is exactly o
     const source = fragmentShader(cornerProfile(kind));
     expect(source.match(/vec2 radii = .*/)?.[0]).toMatch(/vec2\(float\([\d.]+\) \* r\)/);
   }
-});
-
-it("only tints manually selected Solid when transparency is allowed", () => {
-  expect(tintSolid("Solid", "manual")).toBe(true);
-  expect(tintSolid("Solid", "transparency")).toBe(false);
-  expect(tintSolid("Eco", "manual")).toBe(false);
-  expect(tintSolid("Glass", "normal")).toBe(false);
 });
 
 it("shares the surface and edge across dock, panels and Network", () => {

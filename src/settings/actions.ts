@@ -20,8 +20,8 @@ export const APPLIED = new Set<string>([
   "general.menuSwitch", "general.barVisibility", "general.barBackground", "general.barStyle", "general.edge", "general.clock", "general.position", "general.visibility", "general.animSpeed",
   "general.popStyle", "general.popWobble", "general.springResponse", "general.springDamping",
   "general.finish", "general.clearTint", "general.tintedTint", "general.refraction", "general.blur",
-  "general.look", "general.ecoGlass", "general.glassOpacity", "general.solidOpacity", "general.roundness", "widgets.list", "widgets.networkDisplay", "widgets.appsShown", "widgets.appOrder", "widgets.appsOnDock", "widgets.volumeStep",
-  "menu.captures", "desk.weatherCity", "desk.weatherPlace", "desk.tempUnit", "desk.rates", "desk.wallpaper", "desk.fpsMode", "desk.fps", "dock.special", "dock.size", "dock.zoom", "dock.bulge",
+  "general.ecoGlass", "general.glassOpacity", "general.solidOpacity", "general.roundness", "widgets.list", "widgets.networkDisplay", "widgets.appsShown", "widgets.appOrder", "widgets.appsOnDock", "widgets.volumeStep",
+  "menu.captures", "desk.weatherCity", "desk.weatherPlace", "desk.tempUnit", "desk.rates", "desk.wallpaper", "desk.fpsMode", "desk.fps", "dock.special", "dock.folders", "dock.size", "dock.zoom", "dock.bulge",
   // Spotlight saves its pins and launch counts (src/menu).
   "menu.pins", "menu.usage",
   // The backend applies these (src-tauri/src/main.rs on_setting).
@@ -90,6 +90,7 @@ export async function resetPreferences(visible:Record<string,unknown>) {
     "keys.winS":true, "keys.winB":true, "keys.altSpace":false,
   };
   for (const [id,value] of Object.entries(defaults)) {
+    if (value === undefined) continue;
     if (isTauri && Object.hasOwn(saved,id) && saved[id]!==value) {
       await invoke("set_setting",{id,value,preview:false});
     }

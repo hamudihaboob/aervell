@@ -24,6 +24,7 @@ import { WidgetHost } from "./widgets";
 import { dockIcon, iconPixels, PLATES, type IconBox } from "./icon";
 import { appsFor, kept } from "./apps";
 import { openFromKey, openPanel, type PanelKind } from "./panel/open";
+import { folderName, folderPaths } from "./folders";
 import { Icon } from "./ui/Icon";
 import { trayHandlers, useTray } from "./tray";
 
@@ -62,6 +63,21 @@ const iconFor = (path: string) => {
 const START_BOX: IconBox = PLATES ? { kind: "windows", size: .828, left: .086, top: .086 } : { kind: "bare", size: .96, left: .02, top: .02 };
 // The bundled logo is centered and fills 95% of its width.
 const STUDIO_BOX: IconBox = { kind: PLATES ? "dark" : "bare", size: 1, left: 0, top: 0 };
+function FolderTile({ path, size }: { path: string; size: number }) {
+  const [picture, setPicture] = useState<Pic>();
+  useEffect(() => {
+    let live = true;
+    void iconFor(path).then(pic => { if (live) setPicture(pic); });
+    return () => { live = false; };
+  }, [path, size]);
+  const name = folderName(path);
+  return <Button className="ic" title={name} aria-label={name} aria-haspopup="dialog"
+    onClick={e => context(e, { id: "folder", name, path, hwnd: 0, pinned: true })}
+    onContextMenu={e => { e.preventDefault(); void invoke("launch", { path }); }}>
+    <DockTile src={picture?.src} box={picture?.box}>{picture ? undefined : <Icon name="folder" />}</DockTile>
+  </Button>;
+}
+
 function context(e: ReactMouseEvent<HTMLElement>, target: Target) {
   e.preventDefault();
   e.stopPropagation();
@@ -136,8 +152,9 @@ export default function App() {
   const studioOpen = studioHwnd !== 0;
   /** The dock's screen edge; read by the once-registered pointer handlers. */
   const pos = useRef<Position>("Bottom");
-  /** Visibility (General page): `reveal` while the mouse is at the edge or on the dock; `desktop` while no window is in front. */
+  /** Visibility (Desktop & Dock): `reveal` while the mouse is at the edge or on the dock; `desktop` while no window is in front. */
   const [reveal, setReveal] = useState(false);
+  const [overlap, setOverlap] = useState(false);
   const [desktop, setDesktop] = useState(false);
   const away = useRef(false);
   /** Hover strength from the Dock page's sliders (settings-bar.ts hoverStrength). */
@@ -373,6 +390,7 @@ export default function App() {
     document.documentElement.addEventListener("pointerleave", onOut);
     offs.push(me.listen("glass:leave", onOut));
     offs.push(me.listen("glass:leave", () => { clearTimeout(hideTimer); hideTimer = window.setTimeout(() => setReveal(false), 500); }));
+    offs.push(me.listen<boolean>("dock:overlap", e => setOverlap(e.payload)));
     offs.push(me.listen<boolean>("focus:desktop", (e) => setDesktop(e.payload)));
     invoke<boolean>("desktop_focused").then(setDesktop, () => {});
     // Apply the window list as soon as it arrives, even if a new shell icon is still loading.
@@ -525,7 +543,7 @@ export default function App() {
     frame = requestAnimationFrame(animate);
     return () => { cancelAnimationFrame(frame); slosh.current = 0; };
   }, [joined, cfg, solid]);
-  const isAway = !desktopDrag && !drag && !dockShown(cfg["general.visibility"], { reveal, desktop });
+  const isAway = !desktopDrag && !drag && !dockShown(cfg["general.visibility"], { reveal, desktop, overlap });
   useEffect(() => { away.current = isAway; root.current!.classList.toggle("away", isAway); follow(timing.dockFollow * motionSpeed()); }, [isAway]);
   const logoWasOpen = useRef(false);
   useLayoutEffect(() => {
@@ -572,6 +590,7 @@ export default function App() {
             <DockTile running src={studioLogo} box={STUDIO_BOX} />
           </Button>
         )}
+        {folderPaths(cfg["dock.folders"]).map(path => <FolderTile key={path} path={path} size={Number(cfg["dock.size"])} />)}
         {withLeaving(shown, leaving).map(({ app: a, out }) => (
           <div className={`ic${out ? " out" : arriving.has(a.id) ? " in" : ""}`} key={a.id} data-hwnd={a.running && !out ? a.hwnd : undefined} aria-hidden={out || undefined} aria-label={a.name} onContextMenu={e => context(e, {id:a.id,name:a.name,path:a.path,hwnd:a.hwnd,pinned:a.pinned})}
             data-app={a.id}

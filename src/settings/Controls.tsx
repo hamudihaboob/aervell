@@ -1,14 +1,14 @@
+import { PresetRows, FolderRows } from "./Desktop";
 import { Menu } from "../ui/Menu";
 import { useEffect, useId, useRef, useState } from "react";
 import * as RadioGroup from "@radix-ui/react-radio-group";
-import { Button, Toggle as SwitchControl, Slider as Range, Segmented, Row, PictureChoice } from "../ui/Controls";
+import { Button, Toggle as SwitchControl, Slider as Range, Segmented, Row } from "../ui/Controls";
 import { GITHUB_URL, type Control as Ctl, type Feature } from "./features";
 import { checkRelease, diagnostics } from "./support";
 import { onSetting, run, valueOf } from "./actions";
 import { invoke } from "@tauri-apps/api/core";
 import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
 import { num } from "../settings-bar";
-import { useLook } from "../look";
 import { Icon } from "../ui/Icon";
 import { asPlace, placeLabel, type Place } from "../desk/data";
 import { cities, findCities } from "../desk/places";
@@ -17,22 +17,6 @@ import { cities, findCities } from "../desk/places";
 function Keys({ keys }: { keys?: string[] }) {
   if (!keys) return null;
   return <span className="keys">{keys.map((k, i) => <span key={k}>{i > 0 && " + "}<kbd className="kbd">{k}</kbd></span>)} </span>;
-}
-
-function LookRow({ f }: { f: Feature }) {
-  const look = useLook();
-  const id = useId();
-  if (f.control.kind !== "choice") return null;
-  const disabled = !look;
-  return (
-    <Row>
-      <div className="row-text"><span id={id} className="row-label">{f.label}</span>
-        {f.hint && <span className="row-hint">{f.hint}</span>}
-      </div>
-      <PictureChoice options={f.control.options} aria-labelledby={id} disabled={disabled}
-        value={look?.appearance ?? ""} onValueChange={v => run(f.id, v)} />
-    </Row>
-  );
 }
 
 function SupportRow({ f }: { f: Feature }) {
@@ -82,7 +66,8 @@ function SupportRow({ f }: { f: Feature }) {
 export function FeatureRow({ f }: { f: Feature }) {
   const id = useId();
   const c = f.control;
-  if (f.id === "general.look") return <LookRow f={f} />;
+  if (f.id === "desktop.presets") return <PresetRows />;
+  if (f.id === "dock.folders") return <FolderRows />;
   if (f.id === "general.updates" || f.id === "general.report") return <SupportRow f={f} />;
   if (c.kind === "place") return <PlaceRow f={f} />;
   if (c.kind === "swatches") return <Swatches id={f.id} label={f.label} c={c} />;
@@ -151,6 +136,7 @@ function Select({ id, fid, options, value }: { id: string; fid: string; options:
     return saved && options.includes(saved) ? saved : options[0];
   });
   const popup = useRef<HTMLDivElement>(null);
+  useEffect(() => onSetting(fid, v => { if (typeof v === "string" && options.includes(v)) setPicked(v); }), [fid, options]);
   const menuId = id + "-options";
   useEffect(() => {
     const menu = popup.current!;

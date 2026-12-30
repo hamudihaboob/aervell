@@ -427,3 +427,9 @@ html[data-window="settings"] body { background: transparent; }
 .place-hit { display: flex; align-items: baseline; gap: 8px; width: 100%; padding: 6px 8px; border: 0; background: transparent; color: inherit; font: inherit;
   text-align: left; border-radius: var(--radius-md); cursor: pointer; }
 .place-hit:hover, .place-hit:focus-visible { background: var(--accent); }
+
+.prefs-card .row.preset-review { flex-direction: column; align-items: stretch; }
+.preset-screen { margin-top: var(--space-2); }
+.preset-grid { display: grid; height: 128px; gap: var(--space-1); margin-top: var(--space-1); padding: var(--space-2); border: 1px solid var(--border); border-radius: var(--r-control); background: var(--background); }
+.preset-grid > span { display: grid; place-items: center; padding-inline: var(--space-1); border-radius: var(--r-small); background: var(--accent); overflow: hidden; }
+.preset-grid > span > span { position: absolute; clip-path: inset(50%); height: 1px; width: 1px; overflow: hidden; }

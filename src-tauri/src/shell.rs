@@ -894,23 +894,29 @@ fn own_window_counts(ex: u32) -> bool {
     ex & WS_EX_APPWINDOW.0 != 0
 }
 
-pub fn display_state(point: POINT, windows: &[HWND]) -> (HMONITOR, bool, bool) {
+fn visible_app(h: HWND) -> bool {
     use windows::Win32::Graphics::Dwm::{DWMWA_CLOAKED, DwmGetWindowAttribute};
+    unsafe {
+        if !IsWindowVisible(h).as_bool() || IsIconic(h).as_bool() { return false; }
+        let ex = GetWindowLongPtrW(h, GWL_EXSTYLE) as u32;
+        if ex & (WS_EX_TOOLWINDOW.0 | WS_EX_NOACTIVATE.0) != 0
+            || (GetWindow(h, GW_OWNER).is_ok() && ex & WS_EX_APPWINDOW.0 == 0)
+            || is_shell_class(&class_name(h)) { return false; }
+        let mut pid = 0;
+        GetWindowThreadProcessId(h, Some(&mut pid));
+        if pid == GetCurrentProcessId() && !own_window_counts(ex) { return false; }
+        let mut cloaked = 0u32;
+        let _ = DwmGetWindowAttribute(h, DWMWA_CLOAKED, (&mut cloaked as *mut u32).cast(), 4);
+        if cloaked != 0 { return false; }
+        true
+    }
+}
+
+pub fn display_state(point: POINT, windows: &[HWND]) -> (HMONITOR, bool, bool) {
     unsafe {
         let mon = MonitorFromPoint(point, MONITOR_DEFAULTTONEAREST);
         let visible = windows.iter().filter_map(|&h| {
-            if !IsWindowVisible(h).as_bool() || IsIconic(h).as_bool()
-                || MonitorFromWindow(h, MONITOR_DEFAULTTONEAREST) != mon { return None; }
-            let ex = GetWindowLongPtrW(h, GWL_EXSTYLE) as u32;
-            if ex & (WS_EX_TOOLWINDOW.0 | WS_EX_NOACTIVATE.0) != 0
-                || (GetWindow(h, GW_OWNER).is_ok() && ex & WS_EX_APPWINDOW.0 == 0)
-                || is_shell_class(&class_name(h)) { return None; }
-            let mut pid = 0;
-            GetWindowThreadProcessId(h, Some(&mut pid));
-            if pid == GetCurrentProcessId() && !own_window_counts(ex) { return None; }
-            let mut cloaked = 0u32;
-            let _ = DwmGetWindowAttribute(h, DWMWA_CLOAKED, (&mut cloaked as *mut u32).cast(), 4);
-            if cloaked != 0 { return None; }
+            if MonitorFromWindow(h, MONITOR_DEFAULTTONEAREST) != mon || !visible_app(h) { return None; }
             let zoomed = IsZoomed(h).as_bool();
             Some((zoomed, fullscreen(h, mon, zoomed)))
         });
@@ -1359,4 +1365,31 @@ fn tray_alpha_is_effective_only_with_the_alpha_flag() {
     assert!(!tray_transparent(255, LWA_ALPHA.0));
     assert!(tray_transparent(0, LWA_ALPHA.0));
     assert!(tray_transparent(0, LWA_ALPHA.0 | LWA_COLORKEY.0));
+}
+
+fn intersects_pill(r: RECT, [x, y, w, h]: [i32; 4]) -> bool {
+    w > 0 && h > 0 && r.left < x + w && r.right > x && r.top < y + h && r.bottom > y
+}
+
+/// Use visible frame bounds so an invisible resize border does not hide the dock.
+pub fn dock_overlap(windows: &[HWND], pills: &[[i32; 4]]) -> bool {
+    use windows::Win32::Graphics::Dwm::{DWMWA_EXTENDED_FRAME_BOUNDS, DwmGetWindowAttribute};
+    !pills.is_empty() && windows.iter().any(|&h| unsafe {
+        if !visible_app(h) { return false; }
+        let mut r = RECT::default();
+        if DwmGetWindowAttribute(h, DWMWA_EXTENDED_FRAME_BOUNDS, (&mut r as *mut RECT).cast(),
+            std::mem::size_of::<RECT>() as u32).is_err() && GetWindowRect(h, &mut r).is_err() {
+            return false;
+        }
+        pills.iter().any(|&p| intersects_pill(r, p))
+    })
+}
+
+#[test]
+fn smart_hide_requires_visible_overlap_on_the_right_display() {
+    let r = RECT { left: -800, top: 100, right: -200, bottom: 900 };
+    assert!(!intersects_pill(r, [0, 800, 600, 60]));
+    assert!(!intersects_pill(r, [-400, 900, 600, 60]));
+    assert!(intersects_pill(r, [-400, 899, 600, 60]));
+    assert!(!intersects_pill(r, [-200, 800, 600, 60]));
 }
