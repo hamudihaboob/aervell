@@ -189,3 +189,21 @@ button.isl-key:not(.main):hover, button.isl-key[aria-pressed="true"] { backgroun
 [data-floats] .isl-minutes { margin-top: 9px; }
 [data-floats] .isl-minute { height: 32px; }
 [data-floats] .isl-actions { margin-top: 5px; height: 40px; }
+
+/* File Shelf */
+.isl-shelf { display: flex; flex-direction: column; height: calc(100% - 38px); gap: var(--space-1); font-size: var(--text-body); }
+.shelf-head, .shelf-row, .shelf-item { display: flex; align-items: center; gap: var(--space-2); }
+.shelf-head { min-height: 34px; }
+.shelf-head > svg, .shelf-empty > svg { color: var(--c-orange); }
+.shelf-head > span { margin-right: auto; font-size: var(--text-callout); color: var(--c-white-a55); }
+.shelf-empty { flex: 1; display: grid; place-content: center; justify-items: center; gap: var(--space-2); border-radius: var(--r-list); background: var(--c-track); text-align: center; }
+.isl-shelf[data-drop] .shelf-empty { outline: 2px dashed var(--c-orange); outline-offset: -2px; }
+.shelf-list { min-height: 0; overflow-y: auto; scrollbar-width: thin; overscroll-behavior: contain; }
+.shelf-row, .shelf-item, .shelf-remove { border-radius: var(--r-control); }
+.shelf-row:hover { background: var(--c-track); }
+.shelf-item { flex: 1; min-width: 0; height: 36px; cursor: grab; padding-inline: var(--space-2); touch-action: none; }
+.shelf-item:active { cursor: grabbing; }
+.shelf-item .tile-icon { display: grid; place-items: center; pointer-events: none; }
+.shelf-item > span:last-child { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.shelf-remove { display: grid; place-items: center; width: 32px; height: 32px; color: var(--c-white-a55); }
+.shelf-remove:hover { color: var(--c-white); background: var(--c-hover); }

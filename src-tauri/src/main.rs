@@ -18,6 +18,8 @@ mod capture;
 mod icons;
 mod instance;
 mod island;
+mod shelf;
+mod snap;
 mod beat;
 mod keys;
 mod look;
@@ -551,6 +553,7 @@ fn system_action(what: String) -> Result<(), String> {
 /// Polls the cursor (click-through outside the pills), fullscreen apps per monitor, and the hidden taskbar.
 fn poll_thread(app: AppHandle) {
     std::thread::spawn(move || {
+        let mut selector = snap::Selector::default();
         let mut desktop_drag = dock_actions::DesktopDrag::default();
         let mut overlap_was = HashMap::<String, bool>::new();
         let mut inside_was: HashMap<String, bool> = HashMap::new();
@@ -560,6 +563,7 @@ fn poll_thread(app: AppHandle) {
             if look::DIRTY.swap(false, Ordering::Acquire) || n % 90 == 0 { look::refresh(&app); }
             let mut p = POINT::default();
             let cursor = unsafe { GetCursorPos(&mut p) }.is_ok();
+            selector.tick(&app, cursor.then_some(p));
             if cursor {
                 if let Some(active) = desktop_drag.poll(p) {
                     let _ = app.emit("desktop:drag", active);
@@ -719,7 +723,7 @@ fn main() {
         .manage(settings::Store::open(settings::path()))
         .register_uri_scheme_protocol("glass", |_, req| capture::response(req.uri().path()))
         .register_uri_scheme_protocol("deskimg", |_, req| desk_data::image_response(req.uri().path()))
-        .invoke_handler(tauri::generate_handler![desktop_tools::choose_folder, desktop_tools::folder_items, desktop_tools::preset_file, desktop_tools::preset_screens, look::current_look, look::cancel_look_preview, dock_connected, set_hit, apps, dock_actions::dock_close, dock_actions::recycle_drop, bin_target::bin_target, dock_actions::empty_bin, dock_actions::winx_links, jumps::dock_entries, jumps::dock_entry, dock_actions::dock_properties, dock_actions::dock_windows, dock_actions::dock_window, icon, launch, open_licences, activate, open, battery, media::media, media::media_do, media::media_seek, open_settings, toggle_settings, minimize_settings, settings_open, system_action, settings::get_settings, settings::set_setting, window_events::desktop_focused, capture::glass_shared, start_apps, toggle_menu, system_state, set_radio, power, bar_monitor, app_volume, sysinfo::net_rates, sysinfo::master_volume, sysinfo::set_master, panels::panel, panels::panel_ready, panels::panel_fit, panels::panel_settle, panels::network_state, panels::quick_state, panels::levels, panels::set_brightness, panels::set_quick, airpods::airpods_disconnect, pickers::networks, pickers::join_network, pickers::bluetooth_devices, pickers::pair_device, pickers::project_mode, pickers::power_status, panels::access_state, panels::audio_outputs, panels::set_output, panels::open_flyout, tray::tray_icons, tray::tray_icon, tray::tray_click, notes::notes_list, notes::notes_icon, notes::notes_dismiss, menu::all_apps, menu::recent_files, menu::account, menu::launch_admin, menu::reveal, menu::search_files, topbar::commands::clipboard_menu, topbar::commands::app_dark, topbar::front_app, topbar::window_do, window_fx::dock_icons, topbar::topbar_buttons, topbar::topbar_state, topbar::topbar_wallpaper, topbar::topbar_frame, topbar::topbar_name, topbar::topbar_status, topbar::widget_display, desk::desk_engine_fps, desk::desk_monitor, desk::desk_rects, desk::desk_edit, desk::desk_editing, desk::desk_focus, desk::desk_wallpaper, desk_data::desk_text, desk_data::desk_text_set, desk_data::desk_text_open, desk_data::desk_photos, desk_data::desk_pick_image, desk_data::desk_batteries, desk_data::desk_rates, words::own_lyrics, lock::lock_open, lock::lock_leave, lock::lock_ready, lock::lock_opacity, lock::lock_wallpaper, island::island_area, island::island_shown, island::island_main, island::island_quiet, island::island_now, island::island_quick, island::island_calendar, beat::island_listen])
+        .invoke_handler(tauri::generate_handler![snap::snap_ready, volume::mixer_apps, volume::set_mixer, shelf::shelf, shelf::shelf_drag, desktop_tools::choose_folder, desktop_tools::folder_items, desktop_tools::preset_file, desktop_tools::preset_screens, look::current_look, look::cancel_look_preview, dock_connected, set_hit, apps, dock_actions::dock_close, dock_actions::recycle_drop, bin_target::bin_target, dock_actions::empty_bin, dock_actions::winx_links, jumps::dock_entries, jumps::dock_entry, dock_actions::dock_properties, dock_actions::dock_windows, dock_actions::dock_window, icon, launch, open_licences, activate, open, battery, media::media, media::media_do, media::media_seek, open_settings, toggle_settings, minimize_settings, settings_open, system_action, settings::get_settings, settings::set_setting, window_events::desktop_focused, capture::glass_shared, start_apps, toggle_menu, system_state, set_radio, power, bar_monitor, app_volume, sysinfo::net_rates, sysinfo::master_volume, sysinfo::set_master, panels::panel, panels::panel_ready, panels::panel_fit, panels::panel_settle, panels::network_state, panels::quick_state, panels::levels, panels::set_brightness, panels::set_quick, airpods::airpods_disconnect, pickers::networks, pickers::join_network, pickers::bluetooth_devices, pickers::pair_device, pickers::project_mode, pickers::power_status, panels::access_state, panels::audio_outputs, panels::set_output, panels::open_flyout, tray::tray_icons, tray::tray_icon, tray::tray_click, notes::notes_list, notes::notes_icon, notes::notes_dismiss, menu::all_apps, menu::recent_files, menu::account, menu::launch_admin, menu::reveal, menu::search_files, topbar::commands::clipboard_menu, topbar::commands::app_dark, topbar::front_app, topbar::window_do, window_fx::dock_icons, topbar::topbar_buttons, topbar::topbar_state, topbar::topbar_wallpaper, topbar::topbar_frame, topbar::topbar_name, topbar::topbar_status, topbar::widget_display, desk::desk_engine_fps, desk::desk_monitor, desk::desk_rects, desk::desk_edit, desk::desk_editing, desk::desk_focus, desk::desk_wallpaper, desk_data::desk_text, desk_data::desk_text_set, desk_data::desk_text_open, desk_data::desk_photos, desk_data::desk_pick_image, desk_data::desk_batteries, desk_data::desk_rates, words::own_lyrics, lock::lock_open, lock::lock_leave, lock::lock_ready, lock::lock_opacity, lock::lock_wallpaper, island::island_area, island::island_shown, island::island_main, island::island_quiet, island::island_now, island::island_quick, island::island_calendar, beat::island_listen])
         .setup(move |app| {
             look::refresh(app.handle());
             // Skip a scheduler round trip on the actual sign-in path.

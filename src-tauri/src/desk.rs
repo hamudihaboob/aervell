@@ -60,6 +60,7 @@ fn live_gap() -> Duration {
     } else {
         MANUAL_FPS.load(Ordering::Relaxed)
     };
+    let fps = if crate::capture::saving() { fps.min(15) } else { fps };
     Duration::from_secs_f64(1. / fps as f64)
 }
 /// Still: until then the picture is taken again, while a new wallpaper loads and fades in.

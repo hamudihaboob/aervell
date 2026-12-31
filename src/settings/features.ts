@@ -42,6 +42,7 @@ export const PAGES: Page[] = [
     { title: "General", features: [
       toggle("general.launchAtSignIn", "Launch at sign-in", undefined, true),
       toggle("menu.captures", "Visible in captures", "Include the dock and menus in screenshots and recordings."),
+      choice("general.batterySaver", "Battery Saver", ["Automatic", "Always", "Off"], "Limit live glass and wallpaper sampling to 15 FPS. Automatic applies on battery or when Windows Energy saver is on."),
       choice("general.clock", "Time format", ["12-hour", "24-hour"], "12-hour shows AM and PM. Applies to the menu bar, Dock and widget clocks."),
       toggle("general.earPause", "Pause when an AirPod comes out", "Music plays again when you put it back.", true),
     ] },
@@ -76,17 +77,18 @@ export const PAGES: Page[] = [
       action("dock.folders", "Pinned folders", "Add folder", "Open a folder from the dock to browse its contents."),
     ] },
     { title: "Experimental", features: [
+      toggle("dock.snap", "Window snapping", "Hold Shift while dragging a window. Release the mouse over a layout near the top of the screen.", true),
       toggle("dock.genie", "Genie animation", "Animate windows into and out of the Dock. Shadows may flicker. Replaces Windows minimize and maximize animations while enabled."),
     ] },
   ] },
-  { id: "menubar", title: "Menu Bar", group: 2, icon: "pane-menubar", tint: "blue", keys: "top bar island music timer notifications airpods downloads calendar appointment event ical click hover hide always automatic edge background adaptive blur clear maximized", sections: [
+  { id: "menubar", title: "Menu Bar", group: 2, icon: "pane-menubar", tint: "blue", keys: "top bar island file shelf drag drop music timer notifications airpods downloads calendar appointment event ical click hover hide always automatic edge background adaptive blur clear maximized", sections: [
     { title: "Menu Bar", features: [
       choice("general.menuSwitch", "Switch between menus", ["Click", "Hover"]),
       choice("general.barVisibility", "Show menu bar", ["Automatic", "Always", "At top edge"], "Always reserves space above maximized apps. Fullscreen games and videos still hide the bar."),
       choice("general.barBackground", "Background when maximized", ["Adaptive", "Blurred", "Clear"], "Applies when Always is selected. Adaptive matches the app’s title bar."),
     ] },
     { title: "Island", features: [
-      toggle("island.on", "Show island", "Music, a timer, controls, AirPods, downloads, volume and notifications at the top centre of each screen. Click it to open."),
+      toggle("island.on", "Show island", "Music, a timer, controls, AirPods, downloads, volume and notifications at the top centre of each screen. Drop files or folders onto the island to keep them on the File Shelf until Aervell quits."),
       choice("island.style", "Shape", ["Island", "Notch"], "Island floats below the top edge. Notch hangs from it."),
       { id: "island.calendar", label: "Calendar link", hint: "Shows your next appointment. Paste your calendar’s private iCal link. In Google Calendar: Settings, your calendar, Secret address in iCal format. It is saved on this PC.", control: { kind: "field", type: "url", placeholder: "https://…/basic.ics" } },
     ] },

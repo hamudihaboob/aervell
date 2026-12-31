@@ -23,9 +23,15 @@ Aervell replaces the Windows taskbar. The glass is drawn live, so the dock, menu
 
 ![The open Island with a song playing](images/island.jpg)
 
-**Control Center.** Wi-Fi, Bluetooth, Focus, night light, brightness and sound in one place.
+**File Shelf.** With the Island enabled, drag files or folders onto it to keep up to 32 shortcuts handy across your displays. Click the folder tab to find them again. Drag an item out to copy it, or click it to show it in Explorer. Clearing the shelf leaves your files in place. The shelf empties when Aervell quits.
+
+**Control Center.** Wi-Fi, Bluetooth, Focus, night light, brightness and sound in one place. Open **Sound → Output & mixer** to change the volume of individual apps or mute them.
 
 ![Control Center open under the menu bar](images/control.jpg)
+
+**Window snapping.** Hold Shift while dragging a resizable window and release the mouse over a layout near the top of the display. Release Shift first to cancel. You can turn snapping off in Settings → Desktop & Dock.
+
+**Battery Saver.** Aervell limits live glass and wallpaper sampling to 15 FPS on battery or when Windows Energy saver is on. Choose Automatic, Always or Off in Settings → General.
 
 **Search.** Press the Windows key to find apps, files, settings and actions.
 

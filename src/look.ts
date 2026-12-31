@@ -3,7 +3,8 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 
 export type Look = {
-  policy: "Automatic" | "Always" | "Never";
+  policy: "Automatic" | "Always" | "Off";
+  saving: boolean;
   backdrop: boolean;
   mode: "Glass" | "Eco" | "Solid";
   reason: "battery" | "saver" | "normal" | "transparency";

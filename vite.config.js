@@ -18,5 +18,5 @@ export default defineConfig({
   }],
   clearScreen: false,
   server: { port: 1420, strictPort: true },
-  build: { rollupOptions: { input: { main: "index.html", settings: "settings.html", menu: "menu.html", panel: "panel.html", topbar: "topbar.html", desk: "desk.html", lock: "lock.html", island: "island.html" } } },
+  build: { rollupOptions: { input: { main: "index.html", settings: "settings.html", menu: "menu.html", panel: "panel.html", topbar: "topbar.html", desk: "desk.html", lock: "lock.html", snap: "snap.html", island: "island.html" } } },
 });

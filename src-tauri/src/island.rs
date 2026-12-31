@@ -23,6 +23,7 @@ struct Island {
     main: bool,
     /// The island in the window, in CSS px: x, y, width, height.
     area: [f64; 4],
+    target: Option<[f64; 4]>,
     /// Open or showing a notice: stays when the menu bar slides away, and a click elsewhere is reported.
     hold: bool,
     full: bool,
@@ -76,7 +77,10 @@ pub fn sync(app: &AppHandle) -> tauri::Result<()> {
     let (screens, primary) = if on { bars::monitors(app)? } else { (Vec::new(), None) };
     // Taken in its own statement: closing a window can call back into this module.
     let gone: Vec<Island> = lock(&ISLANDS).extract_if(.., |i| !screens.iter().any(|s| s.device == i.key.device)).collect();
-    for i in gone { i.win.destroy()?; }
+    for i in gone {
+        if i.target.is_some() { let _ = crate::bin_target::show(i.win.clone(), None); }
+        i.win.destroy()?;
+    }
     for key in screens {
         let bar = topbar::window_on(&key.device);
         let rect = place(&key);
@@ -85,7 +89,7 @@ pub fn sync(app: &AppHandle) -> tauri::Result<()> {
             Some(h) => h,
             None => {
                 let (win, hwnd) = new_window(app)?;
-                lock(&ISLANDS).push(Island { win, hwnd, key: key.clone(), rect, main: false, area: [0.0; 4], hold: false, full: false, down: false, over: false, held: false, sent: None });
+                lock(&ISLANDS).push(Island { win, hwnd, key: key.clone(), rect, main: false, area: [0.0; 4], target: None, hold: false, full: false, down: false, over: false, held: false, sent: None });
                 watch(app);
                 hwnd
             }
@@ -116,6 +120,7 @@ fn new_window(app: &AppHandle) -> tauri::Result<(WebviewWindow, isize)> {
     // A new label each time: a closing window keeps its own for a moment.
     let win = WebviewWindowBuilder::new(app, format!("island-{}", NEXT.fetch_add(1, Ordering::SeqCst)), WebviewUrl::App("island.html".into()))
         .title("Aervell Island")
+        .disable_drag_drop_handler()
         .transparent(true)
         .decorations(false)
         .always_on_top(true)
@@ -150,8 +155,20 @@ fn hover_one(hwnd: isize, p: Option<POINT>) {
     let down = unsafe { GetAsyncKeyState(VK_LBUTTON.0.into()) < 0 || GetAsyncKeyState(VK_RBUTTON.0.into()) < 0 };
     let held = shown && keeps(was_held, was_down, down, on_it);
     let over = on_it || held;
+    // Arm an OLE target just before a drag from outside reaches the click-through window.
+    let nearby = p.is_some_and(|p| p.x >= area.left - 64 && p.x < area.right + 64 && p.y >= area.top && p.y < area.bottom + 64);
+    let mut update = None;
     if let Some(i) = lock(&ISLANDS).iter_mut().find(|i| i.hwnd == hwnd) {
+        let next = (shown && down && !held && nearby && i.area[2] > 0.0).then_some(i.area);
+        if i.target != next { i.target = next; update = Some(next); }
         (i.full, i.down, i.over, i.held, i.sent) = (full, down, over, held, Some(shown));
+    }
+    if let Some(target) = update {
+        let owner = win.clone();
+        let _ = win.run_on_main_thread(move || {
+            let _ = crate::bin_target::show(owner.clone(), target);
+            if target.is_none() { let _ = owner.emit_to(owner.label(), "shelf:hover", false); }
+        });
     }
     if full != was_full {
         unsafe { let _ = ShowWindowAsync(HWND(hwnd as _), if full { SW_HIDE } else { SW_SHOWNOACTIVATE }); }

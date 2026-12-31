@@ -1,3 +1,4 @@
+import { Mixer } from "./Mixer";
 import { Networks } from "./Pickers";
 import { Module } from "../ui/Surfaces";
 import { Slider, Toggle as SwitchControl, Button, IconButton } from "../ui/Controls";
@@ -87,6 +88,7 @@ export function VolumeMenu({ close, onReady }: Props) {
             onIcon={() => { held.touch(); setV([v[0], !v[1]]); void invoke("set_master", { muted: !v[1] }); }} />
         </Module>
       )}
+      <Module className="module rows"><Mixer /></Module>
       {!!outs?.length && (
         <Module className="module rows" aria-label="Output">
           <b className="module-title">Output</b>

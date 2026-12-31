@@ -1,3 +1,4 @@
+import { Mixer } from "./Mixer";
 import { BluetoothPicker, Cast, Networks, PowerStatus, Project } from "./Pickers";
 import { Module } from "../ui/Surfaces";
 import { SplitTile, Tile, Slider, Toggle as SwitchControl, Button, IconButton } from "../ui/Controls";
@@ -69,6 +70,7 @@ function Outputs({ back, go }: { back: () => void; go: (uri: string) => void }) 
         </Button>
       ))}
       {list?.length === 0 && <small className="empty">No sound outputs</small>}
+      <Mixer />
     </Page>
   );
 }
@@ -208,7 +210,7 @@ export default function Quick({ close, onReady, navigate, initialWidgets = false
         <Module className="module island" aria-label="Sound">
           <div className="module-bar">
             <b className="module-title">Sound</b>
-            <Button className="link" onClick={() => setPage("output")}>Output<Icon name="chevron-right" size="md" /></Button>
+            <Button className="link" onClick={() => setPage("output")}>Output &amp; mixer<Icon name="chevron-right" size="md" /></Button>
           </div>
           <Slider icon={s.volume[1] || s.volume[0] === 0 ? "mb-volume-off" : "mb-volume"} label="Volume" value={s.volume[0]}
             onChange={(v) => { setVolume([v, false]); volume(v); if (s.volume![1]) void invoke("set_master", { muted: false }); }}

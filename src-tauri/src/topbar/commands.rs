@@ -145,7 +145,7 @@ pub(super) fn area(h: HWND) -> RECT {
     }
     info.rcWork
 }
-fn tile(a: RECT, r: RECT, position: &str) -> Option<RECT> {
+pub(crate) fn tile(a: RECT, r: RECT, position: &str) -> Option<RECT> {
     let (width, height) = (a.right - a.left, a.bottom - a.top);
     if width <= 0 || height <= 0 {
         return None;

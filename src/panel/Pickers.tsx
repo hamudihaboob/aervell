@@ -1,3 +1,4 @@
+import { useLook } from "../look";
 import { useEffect, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { Button } from "../ui/Button";
@@ -154,11 +155,13 @@ export function Project({ close }: { close: () => void }) {
 }
 
 export function PowerStatus({ battery }: { battery?: [number, boolean] | null }) {
+  const look = useLook();
   const [saver, setSaver] = useState<boolean | null>();
   useEffect(() => { void invoke<boolean | null>("power_status").then(setSaver, () => setSaver(null)); }, []);
   return <>
     {battery && <div className="choice"><Icon name="battery" />{battery[0]}% · {battery[1] ? "Plugged in" : "On battery"}</div>}
     <div className="choice"><Icon name="cc-leaf" />Energy saver · {saver == null ? "Unknown" : saver ? "On" : "Off"}</div>
-    <small>Change Energy saver in Windows power settings.</small>
+    <div className="choice">Aervell Battery Saver · {look?.saving ? "On" : "Off"}</div>
+    <small>Change Aervell Battery Saver in General settings.</small>
   </>;
 }

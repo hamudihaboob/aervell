@@ -21,6 +21,8 @@ use windows::core::{Interface, Result};
 static GENERATION: AtomicU64 = AtomicU64::new(1);
 static SLOW: AtomicBool = AtomicBool::new(false);
 
+pub fn saving() -> bool { SLOW.load(Ordering::Acquire) }
+
 pub fn set_mode(app: &AppHandle, disabled: bool, eco: bool) {
     SLOW.store(eco, Ordering::Release);
     if (GENERATION.load(Ordering::Acquire) % 2 == 1) == disabled { return; }

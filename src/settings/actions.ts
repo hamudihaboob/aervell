@@ -21,7 +21,7 @@ export const APPLIED = new Set<string>([
   "general.popStyle", "general.popWobble", "general.springResponse", "general.springDamping",
   "general.finish", "general.clearTint", "general.tintedTint", "general.refraction", "general.blur",
   "general.ecoGlass", "general.glassOpacity", "general.solidOpacity", "general.roundness", "widgets.list", "widgets.networkDisplay", "widgets.appsShown", "widgets.appOrder", "widgets.appsOnDock", "widgets.volumeStep",
-  "menu.captures", "desk.weatherCity", "desk.weatherPlace", "desk.tempUnit", "desk.rates", "desk.wallpaper", "desk.fpsMode", "desk.fps", "dock.special", "dock.folders", "dock.size", "dock.zoom", "dock.bulge",
+  "general.batterySaver", "dock.snap", "menu.captures", "desk.weatherCity", "desk.weatherPlace", "desk.tempUnit", "desk.rates", "desk.wallpaper", "desk.fpsMode", "desk.fps", "dock.special", "dock.folders", "dock.size", "dock.zoom", "dock.bulge",
   // Spotlight saves its pins and launch counts (src/menu).
   "menu.pins", "menu.usage",
   // The backend applies these (src-tauri/src/main.rs on_setting).

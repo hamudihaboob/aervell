@@ -26,21 +26,22 @@ export function load(text: string | null, now: number): Timer {
   } catch { return IDLE; }
 }
 
-export type Page = "music" | "timer" | "controls" | "airpods" | "download" | "event";
+export type Page = "shelf" | "music" | "timer" | "controls" | "airpods" | "download" | "event";
 export type NoticeKind = "volume" | "note" | "battery" | "done" | "airpods" | "quiet" | "download" | "saved" | "event";
-export type View = "rest" | "music" | "timer" | "both" | NoticeKind | `open-${Page}`;
+export type View = "shelf" | "rest" | "music" | "timer" | "both" | NoticeKind | `open-${Page}`;
 
 /** Music and a timer keep the small island. A download or an appointment stays only where neither is; it was announced once. */
-export function viewOf(s: { open: Page | null; notice: NoticeKind | null; music: boolean; timer: boolean; download?: boolean; event?: boolean }): View {
+export function viewOf(s: { open: Page | null; notice: NoticeKind | null; music: boolean; timer: boolean; download?: boolean; event?: boolean; shelf?: boolean }): View {
   if (s.notice === "done") return "done";
   if (s.open) return `open-${s.open}`;
   if (s.notice) return s.notice;
-  return s.music ? s.timer ? "both" : "music" : s.timer ? "timer" : s.download ? "download" : s.event ? "event" : "rest";
+  return s.music ? s.timer ? "both" : "music" : s.timer ? "timer" : s.download ? "download" : s.event ? "event" : s.shelf ? "shelf" : "rest";
 }
 
 /** SIZE in src-tauri/src/island.rs, CSS px. */
 export const WINDOW = [460, 300] as const;
 export const SIZE: Record<View, readonly [number, number]> = {
+  shelf: [148, 24], "open-shelf": [380, 240],
   rest: [120, 24], music: [176, 24], timer: [148, 24], both: [176, 24],
   volume: [232, 38], battery: [232, 38], note: [360, 64], done: [348, 64],
   airpods: [232, 38], quiet: [232, 38], download: [232, 38], event: [232, 38], saved: [360, 64],
@@ -49,6 +50,7 @@ export const SIZE: Record<View, readonly [number, number]> = {
 /** An iPhone's (393 x 852 pt), 1 pt as 1 px. Apple's Live Activities guideline: 52.33 x 36.67 on each side of the camera,
  *  open 371 x 84 to 160, here more by the row that changes the page. The camera's own 126 x 37 is measured by others, Apple does not give it. Widths are even here. */
 export const FLOATING: Record<View, readonly [number, number]> = {
+  shelf: [188, 37], "open-shelf": [372, 240],
   rest: [126, 37], music: [230, 37], timer: [230, 37], both: [230, 37],
   volume: [230, 37], battery: [230, 37], note: [372, 84], done: [372, 84],
   airpods: [230, 37], quiet: [230, 37], download: [230, 37], event: [230, 37], saved: [372, 84],

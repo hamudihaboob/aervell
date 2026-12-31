@@ -1,0 +1,12 @@
+body { margin: 0; overflow: hidden; background: transparent; }
+.layouts {
+  position: absolute; inset: 0; border-radius: var(--r-module);
+  background: linear-gradient(var(--c-white-a12), transparent), var(--c-black-a55);
+  box-shadow: inset 0 0 0 1px var(--c-white-a30);
+}
+.layouts > div {
+  position: absolute; border-radius: var(--r-small);
+  background: var(--c-white-a22); box-shadow: inset 0 0 0 1px var(--c-white-a30);
+  transition: background var(--d-hover) var(--e-out);
+}
+.layouts > [data-active="true"] { background: var(--c-accent); }

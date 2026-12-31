@@ -1,11 +1,10 @@
-//! Small, nonactivating OLE target over the Bin for desktop drags. Explorer
+//! Small, nonactivating OLE targets over the Bin and File Shelf. Explorer
 //! picks its target before the dock's click-through polling can catch up.
 use std::{
     cell::{Cell, RefCell},
     collections::HashMap,
 };
 use tauri::{Emitter, WebviewWindow};
-use windows::core::{implement, w, Ref, Result as WinResult};
 use windows::Win32::{
     Foundation::{COLORREF, HWND, POINTL},
     System::{
@@ -18,8 +17,9 @@ use windows::Win32::{
         WindowsAndMessaging::*,
     },
 };
+use windows::core::{Ref, Result as WinResult, implement, w};
 
-fn paths(data: &IDataObject) -> WinResult<Vec<String>> {
+pub(crate) fn paths(data: &IDataObject) -> WinResult<Vec<String>> {
     unsafe {
         let items: IShellItemArray = SHCreateShellItemArrayFromDataObject(data)?;
         (0..items.GetCount()?)
@@ -34,13 +34,47 @@ fn paths(data: &IDataObject) -> WinResult<Vec<String>> {
     }
 }
 
+// Some drag sources provide only the standard Windows file list, without Shell item IDs.
+pub(crate) fn shelf_paths(data: &IDataObject) -> WinResult<Vec<String>> {
+    use windows::Win32::System::Com::{DVASPECT_CONTENT, FORMATETC, TYMED_HGLOBAL};
+    use windows::Win32::UI::Shell::{DragQueryFileW, HDROP};
+    let format = FORMATETC {
+        cfFormat: CF_HDROP.0,
+        dwAspect: DVASPECT_CONTENT.0,
+        lindex: -1,
+        tymed: TYMED_HGLOBAL.0 as u32,
+        ..Default::default()
+    };
+    unsafe {
+        let Ok(mut medium) = data.GetData(&format) else {
+            return paths(data);
+        };
+        let drop = HDROP(medium.u.hGlobal.0);
+        let count = DragQueryFileW(drop, u32::MAX, None);
+        let mut files = Vec::new();
+        for index in 0..count.min(crate::shelf::LIMIT as u32 + 1) {
+            let len = DragQueryFileW(drop, index, None) as usize;
+            let mut buf = vec![0; len + 1];
+            let read = DragQueryFileW(drop, index, Some(&mut buf)) as usize;
+            files.push(String::from_utf16_lossy(&buf[..read]));
+        }
+        ReleaseStgMedium(&mut medium);
+        if files.is_empty() {
+            paths(data)
+        } else {
+            Ok(files)
+        }
+    }
+}
+
 #[implement(IDropTarget)]
-struct Bin {
+struct Target {
     accepting: Cell<bool>,
+    hover: Option<WebviewWindow>,
     receive: Box<dyn Fn(Vec<String>)>,
 }
 
-impl IDropTarget_Impl for Bin_Impl {
+impl IDropTarget_Impl for Target_Impl {
     fn DragEnter(
         &self,
         data: Ref<IDataObject>,
@@ -52,9 +86,19 @@ impl IDropTarget_Impl for Bin_Impl {
         let accept = unsafe { (*effect & DROPEFFECT_COPY) != DROPEFFECT_NONE }
             && data
                 .as_ref()
-                .and_then(|d| paths(d).ok())
+                .and_then(|d| {
+                    if self.hover.is_some() {
+                        shelf_paths(d)
+                    } else {
+                        paths(d)
+                    }
+                    .ok()
+                })
                 .is_some_and(|p| !p.is_empty());
         self.accepting.set(accept);
+        if let Some(win) = &self.hover {
+            let _ = win.emit_to(win.label(), "shelf:hover", accept);
+        }
         unsafe {
             *effect = if accept {
                 DROPEFFECT_COPY
@@ -81,6 +125,9 @@ impl IDropTarget_Impl for Bin_Impl {
     }
     fn DragLeave(&self) -> WinResult<()> {
         self.accepting.set(false);
+        if let Some(win) = &self.hover {
+            let _ = win.emit_to(win.label(), "shelf:hover", false);
+        }
         Ok(())
     }
     fn Drop(
@@ -93,10 +140,20 @@ impl IDropTarget_Impl for Bin_Impl {
         unsafe {
             *effect = DROPEFFECT_NONE;
         }
+        if let Some(win) = &self.hover {
+            let _ = win.emit_to(win.label(), "shelf:hover", false);
+        }
         if self.accepting.replace(false) {
             if let Some(paths) = data
                 .as_ref()
-                .and_then(|d| paths(d).ok())
+                .and_then(|d| {
+                    if self.hover.is_some() {
+                        shelf_paths(d)
+                    } else {
+                        paths(d)
+                    }
+                    .ok()
+                })
                 .filter(|p| !p.is_empty())
             {
                 (self.receive)(paths);
@@ -112,9 +169,29 @@ impl IDropTarget_Impl for Bin_Impl {
 // Create and revoke on the same thread that owns the dock's OLE apartment.
 thread_local! { static TARGETS:RefCell<HashMap<String,HWND>>=RefCell::new(HashMap::new()); }
 
-fn show(window: WebviewWindow, rect: Option<[f64; 4]>) -> Result<(), String> {
+pub(crate) fn show(window: WebviewWindow, rect: Option<[f64; 4]>) -> Result<(), String> {
     let label = window.label().to_string();
+    let shelf = label.starts_with("island-");
     let old = TARGETS.with(|slots| slots.borrow_mut().remove(&label));
+    if let (true, Some(hwnd), Some([x, y, w, h])) = (shelf, old, rect) {
+        // Keep the active OLE session alive as the Island expands under the pointer.
+        let pos = window.inner_position().map_err(|e| e.to_string())?;
+        let scale = window.scale_factor().map_err(|e| e.to_string())?;
+        let px = |v: f64| (v * scale).round() as i32;
+        TARGETS.with(|slots| slots.borrow_mut().insert(label, hwnd));
+        return unsafe {
+            SetWindowPos(
+                hwnd,
+                Some(HWND_TOPMOST),
+                pos.x + px(x),
+                pos.y + px(y),
+                px(w),
+                px(h),
+                SWP_NOACTIVATE,
+            )
+        }
+        .map_err(|e| e.message());
+    }
     if let Some(hwnd) = old {
         unsafe {
             let _ = RevokeDragDrop(hwnd);
@@ -128,8 +205,9 @@ fn show(window: WebviewWindow, rect: Option<[f64; 4]>) -> Result<(), String> {
     let scale = window.scale_factor().map_err(|e| e.to_string())?;
     let size = window.inner_size().map_err(|e| e.to_string())?;
     let px = |v: f64| (v * scale).round() as i32;
-    if !(1.0..=220.).contains(&wid)
-        || !(1.0..=220.).contains(&hei)
+    let limit = if shelf { 460. } else { 220. };
+    if !(1.0..=limit).contains(&wid)
+        || !(1.0..=limit).contains(&hei)
         || px(x + wid) <= 0
         || px(y + hei) <= 0
         || px(x) >= size.width as i32
@@ -138,10 +216,15 @@ fn show(window: WebviewWindow, rect: Option<[f64; 4]>) -> Result<(), String> {
         return Ok(());
     }
     let owner = window.hwnd().map_err(|e| e.to_string())?;
-    let target: IDropTarget = Bin {
+    let target: IDropTarget = Target {
         accepting: Cell::new(false),
+        hover: shelf.then(|| window.clone()),
         receive: Box::new(move |paths| {
-            let _ = window.emit_to(window.label(), "bin:drop", paths);
+            let _ = window.emit_to(
+                window.label(),
+                if shelf { "shelf:drop" } else { "bin:drop" },
+                paths,
+            );
         }),
     }
     .into();
@@ -189,11 +272,11 @@ pub fn bin_target(window: WebviewWindow, rect: Option<[f64; 4]>) -> Result<(), S
 #[cfg(test)]
 mod tests {
     use super::*;
-    use windows::core::{Interface, HSTRING};
-    use windows::Win32::System::Com::{CoCreateInstance, IPersistFile, CLSCTX_INPROC_SERVER};
+    use windows::Win32::System::Com::{CLSCTX_INPROC_SERVER, CoCreateInstance, IPersistFile};
     use windows::Win32::UI::Shell::{
         BHID_DataObject, IShellItem, IShellLinkW, SHCreateItemFromParsingName, ShellLink,
     };
+    use windows::core::{HSTRING, Interface};
 
     #[test]
     fn shortcut_drop_passes_the_link_to_confirmation_not_its_target() {
@@ -220,8 +303,9 @@ mod tests {
             let item: IShellItem = SHCreateItemFromParsingName(&path, None).unwrap();
             let data: IDataObject = item.BindToHandler(None, &BHID_DataObject).unwrap();
             let (send, recv) = std::sync::mpsc::channel();
-            let bin: IDropTarget = Bin {
+            let bin: IDropTarget = Target {
                 accepting: Cell::new(false),
+                hover: None,
                 receive: Box::new(move |p| send.send(p).unwrap()),
             }
             .into();

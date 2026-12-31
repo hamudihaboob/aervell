@@ -39,7 +39,7 @@ describe("strip-down", () => {
   it("only exposes the current settings and their first-launch defaults", async () => {
     const {preferences}=await import("./features");
     expect(preferences()).toEqual({
-      "general.visibility":"Always", "general.launchAtSignIn":true, "menu.captures":false, "general.clock":"12-hour", "general.earPause":true,
+      "general.visibility":"Always", "general.launchAtSignIn":true, "general.batterySaver":"Automatic", "dock.snap":true, "menu.captures":false, "general.clock":"12-hour", "general.earPause":true,
       "dock.special":"Windows", "dock.size":56, "general.edge":4,
       // Desktop widgets (2026-12-20): the Weather city, temperature unit and currency pairs.
       "desk.weatherCity":undefined, "desk.tempUnit":"Celsius", "desk.rates":undefined,

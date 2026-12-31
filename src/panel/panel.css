@@ -450,3 +450,8 @@ button.switch-row:hover, .choice:hover .choice-name { color: var(--fg-muted); }
 .folder-items .tile-icon { display: grid; place-items: center; height: 36px; }
 .folder-items button { min-width: 0; grid-template-columns: minmax(0, 1fr); }
 .folder-items button:focus-visible { outline-offset: -2px; }
+
+.mixer { display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr); }
+.quick .mixer { padding: 10px; }
+.mixer-name { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+.mixer-name small { color: var(--fg-muted); margin-left: auto; }

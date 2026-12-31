@@ -58,8 +58,10 @@ pub static LAYOUT_DIRTY: AtomicBool = AtomicBool::new(true);
 /// When the current window move or resize began, if one is under way.
 static DRAG: std::sync::Mutex<Option<std::time::Instant>> = std::sync::Mutex::new(None);
 
-unsafe extern "system" fn move_size(_: HWINEVENTHOOK, event: u32, _: HWND, _: i32, _: i32, _: u32, _: u32) {
+unsafe extern "system" fn move_size(_: HWINEVENTHOOK, event: u32, hwnd: HWND, _: i32, _: i32, _: u32, _: u32) {
+    if event == EVENT_SYSTEM_MOVESIZEEND { crate::snap::movement(hwnd, false); }
     *DRAG.lock().unwrap_or_else(|e| e.into_inner()) = (event == EVENT_SYSTEM_MOVESIZESTART).then(std::time::Instant::now);
+    if event == EVENT_SYSTEM_MOVESIZESTART { crate::snap::movement(hwnd, true); }
     crate::desk::pause_wallpaper(true);
     LAYOUT_DIRTY.store(true, Ordering::Release);
 }

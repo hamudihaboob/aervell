@@ -10,10 +10,21 @@ pub struct Look {
     mode: &'static str,
     backdrop: bool,
     reason: &'static str,
+    saving: bool,
     policy: &'static str,
 }
 
+#[cfg(test)]
 fn resolve(s: &Settings, transparency: bool) -> Look {
+    resolve_power(s, transparency, false)
+}
+
+fn resolve_power(s: &Settings, transparency: bool, on_battery_or_saver: bool) -> Look {
+    let (policy, saving) = match s.get("general.batterySaver").and_then(|v| v.as_str()) {
+        Some("Always") => ("Always", true),
+        Some("Off") => ("Off", false),
+        _ => ("Automatic", on_battery_or_saver),
+    };
     let (mode, reason) = if !transparency {
         ("Solid", "transparency")
     } else {
@@ -23,12 +34,13 @@ fn resolve(s: &Settings, transparency: bool) -> Look {
         backdrop: mode != "Solid" && s.get("menu.captures").and_then(|v| v.as_bool()) != Some(true),
         mode,
         reason,
-        policy: "Never",
+        policy, saving,
     }
 }
 
 #[derive(Default)]
 struct State {
+    low_power: bool,
     transparency: Option<bool>,
     preview: Settings,
     current: Option<Look>,
@@ -39,7 +51,7 @@ static STATE: LazyLock<Mutex<State>> = LazyLock::new(Default::default);
 impl State {
     fn effective(&self, mut settings: Settings) -> Look {
         settings.extend(self.preview.clone());
-        resolve(&settings, self.transparency.unwrap_or(true))
+        resolve_power(&settings, self.transparency.unwrap_or(true), self.low_power)
     }
 }
 
@@ -62,18 +74,23 @@ pub fn refresh(app: &AppHandle) {
     if result.is_ok() || result == windows::Win32::Foundation::ERROR_FILE_NOT_FOUND {
         state.transparency = Some(result.is_err() || value != 0);
     }
+    use windows::Win32::System::Power::{GetSystemPowerStatus, SYSTEM_POWER_STATUS};
+    let mut power = SYSTEM_POWER_STATUS::default();
+    if unsafe { GetSystemPowerStatus(&mut power) }.is_ok() {
+        state.low_power = power.SystemStatusFlag == 1 || (power.ACLineStatus == 0 && power.BatteryFlag & 128 == 0);
+    }
     let next = state.effective(app.state::<Store>().all());
     if state.current == Some(next) {
         return;
     }
     state.current = Some(next);
-    crate::capture::set_mode(app, !next.backdrop, false);
+    crate::capture::set_mode(app, !next.backdrop, next.saving);
     let _ = app.emit("look:changed", next);
     drop(state);
 }
 
 pub fn changed(app: &AppHandle, id: &str, value: &serde_json::Value, preview: bool) {
-    if id != "menu.captures" {
+    if id != "menu.captures" && id != "general.batterySaver" {
         return;
     }
     let mut state = STATE.lock().unwrap();
@@ -107,6 +124,18 @@ pub fn current_look(app: AppHandle) -> Look {
 mod tests {
     use super::*;
     use serde_json::json;
+
+    #[test]
+    fn power_policy_preserves_glass() {
+        let mut s = Settings::new();
+        assert!(!resolve_power(&s, true, false).saving);
+        assert!(resolve_power(&s, true, true).saving);
+        s.insert("general.batterySaver".into(), json!("Off"));
+        assert!(!resolve_power(&s, true, true).saving);
+        s.insert("general.batterySaver".into(), json!("Always"));
+        assert!(resolve(&s, false).saving);
+        assert!(resolve(&s, true).backdrop);
+    }
     #[test]
     fn preview_overlay_reverts_without_changing_saved_preferences() {
         let mut state = State::default();

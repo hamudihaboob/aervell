@@ -106,3 +106,13 @@ it("follows a grab less and less, and never leaves the screen's edge", () => {
   expect(pullOf(0, -400)[1]).toBeGreaterThan(-.5);
   expect(pullOf(0, 0)).toEqual([0, 0]);
 });
+
+it("keeps the shelf reachable without displacing music, timers or notifications", () => {
+  const state = { music: false, timer: false, notice: null, open: null, shelf: true } as const;
+  expect(viewOf(state)).toBe("shelf");
+  expect(viewOf({ ...state, music: true })).toBe("music");
+  expect(viewOf({ ...state, timer: true })).toBe("timer");
+  expect(viewOf({ ...state, notice: "note" })).toBe("note");
+  expect(viewOf({ ...state, open: "shelf", music: true })).toBe("open-shelf");
+  expect(viewOf({ ...state, open: "shelf", notice: "done" })).toBe("done");
+});

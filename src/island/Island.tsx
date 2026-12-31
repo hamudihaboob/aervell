@@ -14,6 +14,7 @@ import { timeFormat } from "../settings-bar";
 import { AirPods, Appointments, Controls, DownloadPage, Pill, useCalendar, type Download, type Pods } from "./Pages";
 import { untilLabel } from "./calendar";
 import { batteryNews, bytesLabel, coverHue, GAP, IDLE, isPill, left, load, openScale, pause, scaleFor, sizeOf, start, timeLabel, viewOf, WINDOW, type NoticeKind, type Page, type Timer } from "./logic";
+import { ShelfPage, useShelf } from "./Shelf";
 import { useShape } from "./useShape";
 
 type Media = NonNullable<ReturnType<typeof useHeldMedia>>;
@@ -21,7 +22,7 @@ type Notice = { kind: NoticeKind; level?: number; off?: boolean; note?: Note };
 /** How long a notice stays (ms). */
 const STAY: Record<NoticeKind, number> = { volume: 1600, battery: 4000, note: 5000, done: 60_000, airpods: 4000, quiet: 2000, download: 5000, saved: 8000, event: 8000 };
 const PAGES: Record<Page, [label: string, icon: string]> = { music: ["Now Playing", "music"], timer: ["Timer", "timer"], controls: ["Controls", "mb-switches"],
-  airpods: ["AirPods", "headphones"], download: ["Download", "down"], event: ["Appointments", "calendar"] };
+  shelf: ["File Shelf", "folder"], airpods: ["AirPods", "headphones"], download: ["Download", "down"], event: ["Appointments", "calendar"] };
 /** An appointment is announced this long before it begins, and stays in a free island from `near` on. */
 const SOON = { told: 10 * 60_000, near: 30 * 60_000 };
 /** How long a finished download keeps its page. */
@@ -190,6 +191,7 @@ export default function Island() {
   const [shown, setShown] = useState(false);
   const [open, setOpen] = useState<Page | null>(null);
   const [notice, setNotice] = useState<Notice | null>(null);
+  const shelf = useShelf(() => setOpen("shelf"));
   const [lyrics, setLyrics] = useState(false);
   const [floats, setFloats] = useState<boolean | null>(null);
   const [over, setOver] = useState(false), [pressed, setPressed] = useState(false);
@@ -285,8 +287,8 @@ export default function Island() {
   const pages = (Object.keys(PAGES) as Page[]).filter(p => p === "airpods" ? pods : p === "download" ? file : p === "event" ? calendar : true);
   // What a page or a notice was about can go away while it shows.
   const has = { airpods: !!pods, download: !!files.length, saved: !!saved, event: !!event } as Partial<Record<NoticeKind, boolean>>;
-  const page = open && (pages.includes(open) ? open : "controls"), kind = notice && has[notice.kind] !== false ? notice.kind : null;
-  const view = viewOf({ open: page, notice: kind, music, timer: begun, download: !!files.length, event: soon <= SOON.near });
+  const page = shelf.hover ? "shelf" : open && (pages.includes(open) ? open : "controls"), kind = notice && has[notice.kind] !== false ? notice.kind : null;
+  const view = viewOf({ open: page, notice: kind, music, timer: begun, download: !!files.length, event: soon <= SOON.near, shelf: !!shelf.paths.length });
   const small = floats ? scaleFor(side) : 1, large = openScale(small), scale = isPill(view) ? small : large;
   const size = sizeOf(view, lyrics && !!m, !!floats, scale), gap = floats ? Math.round(GAP * small) : 0;
   const pull = useShape(box, { size, shown: shown && floats !== null, gap, floats: !!floats, scale: large, over, pressed });
@@ -304,7 +306,7 @@ export default function Island() {
     for (const type of ["pointerup", "pointercancel", "blur"]) window.addEventListener(type, up);
     return () => { window.removeEventListener("pointermove", move); for (const type of ["pointerup", "pointercancel", "blur"]) window.removeEventListener(type, up); };
   }, []);
-  const hold = open !== null || kind !== null;
+  const hold = shelf.hover || open !== null || kind !== null;
   useEffect(() => {
     // From the very edge, so a pointer thrown against it still hits (.isl-edge).
     void invoke("island_area", { area: [(WINDOW[0] - size[0]) / 2, 0, size[0], gap + size[1]], hold });
@@ -325,6 +327,7 @@ export default function Island() {
 
   const face = () => {
     switch (view) {
+      case "shelf": return line("shelf", "folder", "File Shelf", shelf.paths.length);
       case "rest": return compact("Open island", null);
       case "music": return compact("Now Playing", <Cover art={art} />, <Bars on={playing && shown} art={art} />);
       case "timer": return compact("Timer", <span className="isl-orange">{symbol}</span>, <span className="isl-orange"><Left timer={timer} /></span>);
@@ -355,6 +358,7 @@ export default function Island() {
       </div>;
       default: return <div className="isl-page">
         {page === "music" ? <Music m={m} art={art} lyrics={lyrics} scale={floats ? 1.2 : 1} onLyrics={() => setLyrics(!lyrics)} />
+          : page === "shelf" ? <ShelfPage shelf={shelf} />
           : page === "timer" ? <TimerPage timer={timer} set={setTimer} />
           : page === "airpods" ? <AirPods pods={pods!} />
           : page === "download" ? <DownloadPage file={file!} more={files.length - 1} />
@@ -369,11 +373,11 @@ export default function Island() {
   return <div ref={box} className="isl" data-view={view} data-floats={floats || undefined}
     // A button in it that moves by itself is pressed and pulled alone.
     onPointerDown={e => { 
-      if (e.button !== 0 || (e.target as Element).closest(".gel, .lock-progress, .slider-root")) return;
+      if (e.button !== 0 || (e.target as Element).closest(".gel, .lock-progress, .slider-root, .isl-shelf")) return;
       grab.current = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false };
       setPressed(true);
     }}>
-    {floats && !hold && <div className="isl-edge" style={{ height: gap }} onClick={() => expand(view === "download" || view === "event" ? view : undefined)} />}
+    {floats && !hold && <div className="isl-edge" style={{ height: gap }} onClick={() => expand(view === "download" || view === "event" || view === "shelf" ? view : undefined)} />}
     <div className="isl-shape" />
     <div className="isl-body"><Morph k={view} soft><div className="isl-face" style={{ zoom: scale, "--zoom": scale, width: size[0] / scale, height: size[1] / scale } as React.CSSProperties}>{face()}</div></Morph></div>
   </div>;

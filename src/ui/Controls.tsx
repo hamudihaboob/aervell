@@ -35,9 +35,9 @@ type SliderProps = {
   disabled?: boolean; valueText?: string;
   value: number; onChange: (value: number) => void; onCommit?: (value: number) => void;
   min?: number; max?: number; step?: number; label?: string; labelled?: string; id?: string;
-  icon?: string; onIcon?: () => void;
+  iconLabel?: string; icon?: string; onIcon?: () => void;
 };
-export function Slider({ value, onChange, onCommit, min = 0, max = 100, step = 1, label, labelled, id, icon, onIcon, disabled, valueText }: SliderProps) {
+export function Slider({ value, onChange, onCommit, min = 0, max = 100, step = 1, label, labelled, id, icon, iconLabel, onIcon, disabled, valueText }: SliderProps) {
   const range = <Range.Root className="slider-root" disabled={disabled} min={min} max={max} step={step} value={[value]}
     onValueChange={([n]) => onChange(n)} onValueCommit={([n]) => onCommit?.(n)}>
     <Range.Track className="slider-track"><Range.Range className="slider-range" /></Range.Track>
@@ -48,7 +48,7 @@ export function Slider({ value, onChange, onCommit, min = 0, max = 100, step = 1
   return <div className="slider" style={{ "--p": (value - min) / (max - min) } as CSSProperties}>
     <span className="slider-fill" />
     {range}
-    {onIcon ? <IconButton className="slider-icon" aria-label="Mute" onClick={onIcon}>{glyph}</IconButton>
+    {onIcon ? <IconButton className="slider-icon" aria-label={iconLabel ?? "Mute"} onClick={onIcon}>{glyph}</IconButton>
       : <span className="slider-icon">{glyph}</span>}
   </div>;
 }
